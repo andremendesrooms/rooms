@@ -17,6 +17,31 @@ import type {
 } from "./types";
 import { isTrustedPropertyPhotoUrl } from "./photo-url";
 
+// Opções consistentes em toda a jornada, mesmo com o catálogo público vazio.
+// Cada fonte mantém seu tipo original; apenas o filtro de UI é normalizado.
+const STANDARD_TYPES = ["Single Room", "Double Room", "En-suite", "Studio", "Flat", "House"];
+function aliasesForType(type: string): string[] {
+  switch (type) {
+    case "Single Room": return ["Single Room", "Single", "Quarto individual"];
+    case "Double Room": return ["Double Room", "Double", "Quarto casal"];
+    case "En-suite": return ["En-suite", "Suíte", "Suite", "Ensuite"];
+    case "Flat": return ["Flat", "Apartamento"];
+    case "House": return ["House", "Casa"];
+    default: return [type];
+  }
+}
+function canonicalType(type: string): string {
+  for (const standard of STANDARD_TYPES) {
+    if (aliasesForType(standard).some(alias => alias.toLowerCase() === type.toLowerCase()))
+      return standard;
+  }
+  return type;
+}
+
+function formatBudgetForQuery(value: number): string {
+  return (Math.ceil(value * 1000000) / 1000000).toString();
+}
+
 // ----------------------------------------------------------------------------
 // REGRA DE OURO: todo acesso a imóvel neste arquivo lê de `properties_public`,
 // nunca de `properties`. A view deve garantir status='available', hidden=false
@@ -101,22 +126,32 @@ export async function getProperties(
     .select(PUBLIC_PROPERTY_COLUMNS)
     .eq("status", "available");
 
-  if (filters.type) query = query.eq("type", filters.type);
+  if (filters.type) query = query.in("type", aliasesForType(filters.type));
   if (filters.occupancy) query = query.eq("occupancy", filters.occupancy);
   if (filters.region) query = query.eq("region", filters.region);
+  // Compare orçamentos na mesma unidade: mensal = semanal * 52 / 12.
+  // Nunca descartar flats mensais porque o usuário escolheu preço semanal.
   if (
     filters.maxPrice != null &&
     Number.isFinite(filters.maxPrice) &&
     filters.maxPrice >= 0
   ) {
-    query = query
-      .lte("price", filters.maxPrice)
-      .eq(
-        "price_frequency",
-        filters.priceFrequency === "month" ? "month" : "week",
-      );
+    const monthly = filters.priceFrequency === "month"
+      ? filters.maxPrice : filters.maxPrice * 52 / 12;
+    const weekly = filters.priceFrequency === "month"
+      ? filters.maxPrice * 12 / 52 : filters.maxPrice;
+    query = query.or(
+      `and(price_frequency.eq.week,price.lte.${formatBudgetForQuery(weekly)}),` +
+      `and(price_frequency.eq.month,price.lte.${formatBudgetForQuery(monthly)})`,
+    );
   }
   if (filters.minBedrooms) query = query.gte("bedrooms", filters.minBedrooms);
+  if (filters.billsIncluded) query = query.eq("bills_included", true);
+  // Sem documentação só inclui anúncios explicitamente identificados assim.
+  // Dados omissos não podem ser apresentados como "sem burocracia".
+  if (filters.noDocumentation) query = query.or(
+    "move_in_conditions.ilike.%sem burocracia%,move_in_conditions.ilike.%sem documentação%",
+  );
   if (filters.availableFrom)
     query = query.lte("available_from", filters.availableFrom);
 
@@ -163,7 +198,10 @@ export async function getAvailableSearchOptions(): Promise<{
   regions: string[];
 }> {
   if (isVisualPreview) return {
-    types: [...new Set(previewProperties.map(p => p.type))].sort(),
+    types: Array.from(new Set([
+      ...STANDARD_TYPES,
+      ...previewProperties.map(p => canonicalType(p.type)),
+    ])).sort(),
     regions: [...new Set(previewProperties.map(p => p.region).filter((v): v is string => !!v))].sort(),
   };
   const { data, error } = await publicCatalog()
@@ -172,7 +210,10 @@ export async function getAvailableSearchOptions(): Promise<{
   if (error) throw new Error("Catálogo temporariamente indisponível.");
   const rows = data ?? [];
   return {
-    types: Array.from(new Set(rows.map(row => row.type))).sort(),
+    types: Array.from(new Set([
+      ...STANDARD_TYPES,
+      ...rows.map(row => canonicalType(row.type)),
+    ])).sort(),
     regions: Array.from(new Set(
       rows.map(row => row.region)
         .filter((region): region is string => Boolean(region)),
