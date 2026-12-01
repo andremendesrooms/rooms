@@ -108,6 +108,23 @@ export default async function QuickSearchForm({
         <option value="week">{t("Por semana")}</option>
         <option value="month">{t("Por mês")}</option>
       </select>
+      <select name="minBedrooms" aria-label={t("Quantidade mínima de quartos")} defaultValue="" className="field">
+        <option value="">{t("Quantidade de quartos")}</option>
+        {[1, 2, 3, 4, 5, 6].map((value) => (
+          <option key={value} value={value}>{value}+ {t("quartos")}</option>
+        ))}
+      </select>
+      <label className="col-span-1 flex min-h-11 items-center gap-2 text-sm text-ink">
+        <input type="checkbox" name="billsIncluded" value="1" className="h-4 w-4 accent-orange-600" />
+        {t("Contas inclusas")}
+      </label>
+      <label className="col-span-1 flex min-h-11 items-center gap-2 text-sm text-ink">
+        <input type="checkbox" name="noDocumentation" value="1" className="h-4 w-4 accent-orange-600" />
+        {t("Sem burocracia")}
+      </label>
+      <p className="col-span-2 text-xs text-slate-soft sm:col-span-3 lg:col-span-5">
+        {t("O catálogo principal mostra imóveis da Lista 1. Imóveis com documentação obrigatória são consultados no buscador exclusivo.")}
+      </p>
       <button
         type="submit"
         className="col-span-2 rounded-lg bg-route-gold px-4 py-2.5 font-semibold text-white transition hover:bg-route-gold/90 sm:col-span-3 lg:col-span-5"
