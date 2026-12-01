@@ -123,7 +123,7 @@ export default async function QuickSearchForm({
         {t("Sem burocracia")}
       </label>
       <p className="col-span-2 text-xs text-slate-soft sm:col-span-3 lg:col-span-5">
-        {t("O catálogo principal mostra imóveis da Lista 1. Imóveis com documentação obrigatória são consultados no buscador exclusivo.")}
+        {t("Imóveis com documentação obrigatória são consultados no buscador exclusivo.")}
       </p>
       <button
         type="submit"
