@@ -197,6 +197,10 @@ function mockQueries(responses = {}) {
           call.filters.push(["lte", ...args]);
           return query;
         },
+        or(...args) {
+          call.filters.push(["or", ...args]);
+          return query;
+        },
         gte(...args) {
           call.filters.push(["gte", ...args]);
           return query;
@@ -268,7 +272,7 @@ test("all public property reads use the safe view, explicit fields and available
       assert.ok(!call.columns.split(",").includes(forbidden));
   }
 });
-test("budget filters match their declared weekly/monthly period and reject NaN", async () => {
+test("catalogue filters normalize weekly/monthly prices and enforce verified conditions", async () => {
   const { calls, api } = mockQueries();
   await api.getProperties({
     maxPrice: 1200,
@@ -277,21 +281,18 @@ test("budget filters match their declared weekly/monthly period and reject NaN",
     type: "Flat",
     occupancy: "couple",
     availableFrom: "2026-12-01",
+    minBedrooms: 2,
+    billsIncluded: true,
+    noDocumentation: true,
   });
-  assert.ok(
-    calls[0].filters.some(
-      (f) =>
-        JSON.stringify(f) ===
-        JSON.stringify(["eq", "price_frequency", "month"]),
-    ),
-  );
-  assert.ok(
-    calls[0].filters.some(
-      (f) => JSON.stringify(f) === JSON.stringify(["lte", "price", 1200]),
-    ),
-  );
+  const orClauses = calls[0].filters.filter(f => f[0] === "or").map(f => f[1]);
+  assert.ok(orClauses.some(x => x.includes("price_frequency.eq.week") && x.includes("price.lte.276.923077")));
+  assert.ok(orClauses.some(x => x.includes("price_frequency.eq.month") && x.includes("price.lte.1200")));
+  assert.ok(calls[0].filters.some(f => f[0] === "gte" && f[1] === "bedrooms" && f[2] === 2));
+  assert.ok(calls[0].filters.some(f => f[0] === "eq" && f[1] === "bills_included" && f[2] === true));
+  assert.ok(orClauses.some(x => x.includes("move_in_conditions.ilike.%sem burocracia%")));
   await api.getProperties({ maxPrice: NaN });
-  assert.ok(!calls[1].filters.some((f) => f[1] === "price"));
+  assert.ok(!calls[1].filters.some(f => f[0] === "or" && f[1].includes("price.lte")));
 });
 test("property photos stay sorted, reject foreign media and belong only to fetched ids", async () => {
   const { calls, api } = mockQueries({
@@ -371,6 +372,18 @@ test("invalid URL dates, nonfinite prices and repeated filters are ignored", () 
   assert.equal(good.maxPrice, 1200);
   assert.equal(good.priceFrequency, "month");
   assert.equal(good.availableFrom, "2026-12-01");
+  const extended = parsePropertyFilters({
+    minBedrooms: "3", billsIncluded: "1", noDocumentation: "1",
+  });
+  assert.equal(extended.minBedrooms, 3);
+  assert.equal(extended.billsIncluded, true);
+  assert.equal(extended.noDocumentation, true);
+  const invalid = parsePropertyFilters({
+    minBedrooms: "8", billsIncluded: "true", noDocumentation: ["1", "1"],
+  });
+  assert.equal(invalid.minBedrooms, undefined);
+  assert.equal(invalid.billsIncluded, undefined);
+  assert.equal(invalid.noDocumentation, undefined);
 });
 test("language endpoint enforces same host, valid locale, and secure cookie settings", async () => {
   const { POST } = load("app/api/language/route.ts", {
@@ -666,4 +679,20 @@ test("admin gallery requires all room labels for guaranteed no-repeat sorting", 
   assert.match(editor, /preserveCoverOrder\(latest\.data/);
   assert.match(editor, /Aplicar ambiente às selecionadas/);
   assert.match(editor, /supportsGroups/);
+});
+
+
+test("homepage and results share catalogue filters without displaying Lista 2 on home", () => {
+  const home = fs.readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const quick = fs.readFileSync(new URL("../components/QuickSearchForm.tsx", import.meta.url), "utf8");
+  const bar = fs.readFileSync(new URL("../components/FilterBar.tsx", import.meta.url), "utf8");
+  const results = fs.readFileSync(new URL("../app/imoveis/page.tsx", import.meta.url), "utf8");
+  for (const field of ["near", "type", "occupancy", "region", "maxPrice",
+    "priceFrequency", "availableFrom", "minBedrooms", "billsIncluded", "noDocumentation"]) {
+    assert.ok(quick.includes('name="' + field + '"'), "home missing " + field);
+    assert.ok(bar.includes('name="' + field + '"'), "results missing " + field);
+  }
+  assert.match(results, /parsePropertyFilters\(params\)/);
+  assert.match(home, /getProperties\(\{\}, 6\)/);
+  assert.doesNotMatch(home, /lista_2_busca/);
 });
