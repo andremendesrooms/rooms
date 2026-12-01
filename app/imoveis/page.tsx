@@ -24,6 +24,9 @@ interface PageProps {
     maxPrice?: string;
     priceFrequency?: string;
     availableFrom?: string;
+    minBedrooms?: string;
+    billsIncluded?: string;
+    noDocumentation?: string;
   }>;
 }
 
