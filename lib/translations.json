@@ -1190,5 +1190,45 @@
     "it": "Il pagamento alla consegna delle chiavi vale solo per gli immobili che offrono questa modalità. Conferma caparre, anticipi e altre condizioni prima della visita.",
     "fr": "Le paiement à la remise des clés ne concerne que les logements proposant cette option. Confirmez dépôt, avances et autres conditions avant la visite.",
     "pl": "Płatność przy odbiorze kluczy dotyczy tylko nieruchomości oferujących tę opcję. Przed oglądaniem potwierdź kaucję, zaliczki i pozostałe warunki."
+  },
+  "Quantidade mínima de quartos": {
+    "pt": "Quantidade mínima de quartos",
+    "en": "Minimum bedrooms",
+    "es": "Número mínimo de habitaciones",
+    "it": "Numero minimo di camere",
+    "fr": "Nombre minimum de chambres",
+    "pl": "Minimalna liczba sypialni"
+  },
+  "Quantidade de quartos": {
+    "pt": "Quantidade de quartos",
+    "en": "Bedrooms",
+    "es": "Habitaciones",
+    "it": "Camere",
+    "fr": "Chambres",
+    "pl": "Sypialnie"
+  },
+  "Contas inclusas": {
+    "pt": "Contas inclusas",
+    "en": "Bills included",
+    "es": "Gastos incluidos",
+    "it": "Bollette incluse",
+    "fr": "Charges comprises",
+    "pl": "Rachunki w cenie"
+  },
+  "Sem burocracia": {
+    "pt": "Sem burocracia",
+    "en": "No paperwork required",
+    "es": "Sin trámites",
+    "it": "Senza burocrazia",
+    "fr": "Sans formalités",
+    "pl": "Bez zbędnych formalności"
+  },
+  "Imóveis com documentação obrigatória são consultados no buscador exclusivo.": {
+    "pt": "Imóveis com documentação obrigatória são consultados no buscador exclusivo.",
+    "en": "Properties requiring documents are available through the dedicated property search.",
+    "es": "Los inmuebles que requieren documentación se consultan en el buscador exclusivo.",
+    "it": "Gli immobili che richiedono documenti si consultano nel motore di ricerca dedicato.",
+    "fr": "Les biens nécessitant des documents se consultent via le moteur de recherche dédié.",
+    "pl": "Nieruchomości wymagające dokumentów są dostępne w dedykowanej wyszukiwarce."
   }
 }
