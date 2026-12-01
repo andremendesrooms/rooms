@@ -8,6 +8,7 @@ export function parsePropertyFilters(
       ? (params[key] as string).trim()
       : "";
   const budget = text("maxPrice");
+  const rooms = text("minBedrooms");
   const date = text("availableFrom");
   const validDate =
     /^\d{4}-\d{2}-\d{2}$/.test(date) &&
@@ -24,6 +25,9 @@ export function parsePropertyFilters(
         ? Number(budget)
         : undefined,
     priceFrequency: text("priceFrequency") === "month" ? "month" : "week",
+    minBedrooms: /^[1-6]$/.test(rooms) ? Number(rooms) : undefined,
+    billsIncluded: text("billsIncluded") === "1" || undefined,
+    noDocumentation: text("noDocumentation") === "1" || undefined,
     availableFrom: validDate ? date : undefined,
   };
 }
