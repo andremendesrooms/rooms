@@ -243,13 +243,27 @@ export const previewProperties: PropertyWithPhotos[] = rows.map(
 
 export function getPreviewProperties(filters: PropertyFilters = {}, limit = 24): PropertyWithPhotos[] {
   return previewProperties.filter(property => {
-    if (filters.type && property.type !== filters.type) return false;
+    if (filters.type) {
+      const aliases: Record<string, string[]> = {
+        "Single Room": ["Single Room", "Single"],
+        "Double Room": ["Double Room", "Double"],
+        "En-suite": ["En-suite", "Suite", "Suíte"],
+        "House": ["House", "Casa"],
+      };
+      if (!(aliases[filters.type] ?? [filters.type]).includes(property.type)) return false;
+    }
     if (filters.region && property.region !== filters.region) return false;
     if (filters.occupancy && property.occupancy !== filters.occupancy) return false;
-    if (filters.maxPrice != null && (property.price === null ||
-      property.price > filters.maxPrice ||
-      property.price_frequency !== (filters.priceFrequency === "month" ? "month" : "week"))) return false;
+    if (filters.maxPrice != null) {
+      const monthly = property.price_frequency === "week" && property.price !== null
+        ? property.price * 52 / 12 : property.price;
+      const limit = filters.priceFrequency === "month"
+        ? filters.maxPrice : filters.maxPrice * 52 / 12;
+      if (monthly === null || monthly > limit) return false;
+    }
     if (filters.minBedrooms && (property.bedrooms ?? 0) < filters.minBedrooms) return false;
+    if (filters.billsIncluded && property.bills_included !== true) return false;
+    if (filters.noDocumentation && !/sem burocracia|sem documentação/i.test(property.move_in_conditions ?? "")) return false;
     if (filters.availableFrom && (!property.available_from || property.available_from > filters.availableFrom)) return false;
     return true;
   }).slice(0, limit);
