@@ -49,6 +49,8 @@ export interface PropertyFilters {
   maxPrice?: number;
   priceFrequency?: "week" | "month";
   minBedrooms?: number;
+  billsIncluded?: boolean;
+  noDocumentation?: boolean;
   availableFrom?: string;
 }
 
