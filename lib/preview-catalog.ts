@@ -245,12 +245,19 @@ export function getPreviewProperties(filters: PropertyFilters = {}, limit = 24):
   return previewProperties.filter(property => {
     if (filters.type) {
       const aliases: Record<string, string[]> = {
+        quarto: ["Single Room", "Single", "Double Room", "Double"],
+        suite: ["En-suite", "Suite", "Suíte"],
+        studio: ["Studio"],
         "Single Room": ["Single Room", "Single"],
         "Double Room": ["Double Room", "Double"],
         "En-suite": ["En-suite", "Suite", "Suíte"],
         "House": ["House", "Casa"],
       };
-      if (!(aliases[filters.type] ?? [filters.type]).includes(property.type)) return false;
+      const bedrooms = /^bedrooms-([1-5])$/.exec(filters.type);
+      if (bedrooms) {
+        const homeTypes = bedrooms[1] === "1" ? ["Flat"] : ["Flat", "House", "Casa"];
+        if (!homeTypes.includes(property.type) || property.bedrooms !== Number(bedrooms[1])) return false;
+      } else if (!(aliases[filters.type] ?? [filters.type]).includes(property.type)) return false;
     }
     if (filters.region && property.region !== filters.region) return false;
     if (filters.occupancy && property.occupancy !== filters.occupancy) return false;

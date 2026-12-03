@@ -62,7 +62,7 @@ export async function getPropertyById(id: string): Promise<PropertyWithPhotos | 
 
 export async function getAvailableSearchOptions(): Promise<{ types: string[]; regions: string[] }> {
   if (isVisualPreview) return {
-    types: [...new Set([...catalogTypes, ...previewProperties.map(row => row.type)])],
+    types: catalogTypes,
     regions: [...new Set(previewProperties.map(row => row.region).filter((v): v is string => !!v))].sort(),
   };
   const regions = new Set<string>();

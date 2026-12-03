@@ -7,17 +7,14 @@ export type LiveProperty = PropertyWithPhotos & {
   state: "immediate" | "dated";
 };
 
-export const catalogTypes = [
-  "quarto", "suite", "studio", "bedrooms-1", "bedrooms-2", "bedrooms-3",
-  "bedrooms-4", "bedrooms-5", "outro", "Single Room", "Double Room", "Flat", "House",
-];
-
 export const catalogTypeLabels: Record<string, string> = {
-  quarto: "Quarto", suite: "Suíte", studio: "Studio", outro: "Outro imóvel residencial",
+  quarto: "Quarto", suite: "Suíte", studio: "Studio",
   "bedrooms-1": "Flat de 1 quarto", "bedrooms-2": "Casa ou flat de 2 quartos",
   "bedrooms-3": "Casa ou flat de 3 quartos", "bedrooms-4": "Casa ou flat de 4 quartos",
-  "bedrooms-5": "Casa ou flat de 5 quartos",
+  "bedrooms-5": "Casa ou flat de 5 quartos", outro: "Outro imóvel residencial",
 };
+
+export const catalogTypes = Object.keys(catalogTypeLabels);
 
 const kindWords: Record<string, string> = {
   casa: "casa", casas: "casa", house: "casa", houses: "casa",

@@ -556,7 +556,7 @@ test("search links preserve type/budget and Google Maps opens public transit", (
   const search = fs.readFileSync(new URL("../components/QuickSearchForm.tsx", import.meta.url), "utf8");
   assert.match(search, /name="near"/);
   assert.match(page, /selectAreaAlternatives/);
-  assert.match(page, /region: undefined/);
+  assert.match(page, /getProperties\(filters,/);
   assert.match(page, /getProperties\(/);
   assert.match(maps, /travelmode: 'transit'/);
   assert.match(maps, /www\.google\.com\/maps\/dir/);
