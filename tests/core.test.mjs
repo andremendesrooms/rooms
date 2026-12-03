@@ -60,8 +60,10 @@ test("property types group flats and houses by bedrooms and include houses with 
   assert.equal(matchesCatalogType({ kind: "flat", type: "Flat", bedrooms: 6 }, "casa-6-plus"), false);
   assert.equal(matchesCatalogType(house, "casa"), true);
   assert.equal(matchesCatalogType({ kind: "flat", type: "Flat", bedrooms: 3 }, "flat-3"), true);
-  assert.equal(matchesCatalogType({ kind: "quarto", type: "Double Room" }, "single"), false);
-  assert.equal(matchesCatalogType({ kind: "quarto", type: "Single Room" }, "single"), true);
+  assert.equal(matchesCatalogType({ kind: "quarto", type: "Double Room", capacity: 2 }, "single"), false);
+  assert.equal(matchesCatalogType({ kind: "quarto", type: "Single Room", capacity: 1 }, "single"), true);
+  assert.equal(matchesCatalogType({ kind: "quarto", type: "Double Room", capacity: null }, "double"), false);
+  assert.equal(matchesCatalogType({ kind: "quarto", type: "Double Room", capacity: 2 }, "double"), true);
 });
 
 test("preview postcode search uses only the dated, read-only sample", () => {
@@ -401,6 +403,7 @@ test("property cards render translated controls but preserve original database c
       "@/lib/supabase": { supabase: {} },
     });
     const { default: Card } = load("components/PropertyCard.tsx", {
+      "./PropertyComparison": { CompareProperty: () => null },
       "@/lib/i18n-server": { getTranslator: async () => t },
       "next/image": ({ fill, sizes, ...props }) =>
         React.createElement("img", props),

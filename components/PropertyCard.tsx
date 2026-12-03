@@ -1,3 +1,4 @@
+import { CompareProperty } from "./PropertyComparison";
 import ArrowIcon from "@/components/ArrowIcon";
 import { getTranslator } from "@/lib/i18n-server";
 import Image from "next/image";
@@ -71,6 +72,7 @@ export default async function PropertyCard({
               ` · ${property.bathrooms} ${property.bathrooms === 1 ? t("banheiro") : t("banheiros")}`}
           </p>
         )}
+        <CompareProperty id={property.id} />
         <WhatsAppButton
           propertyId={property.id}
           title={property.title}

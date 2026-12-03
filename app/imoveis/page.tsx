@@ -1,3 +1,5 @@
+import PropertyComparison from "@/components/PropertyComparison";
+import SearchSort from "@/components/SearchSort";
 import FullSearchLink from "@/components/FullSearchLink";
 import { parseHousing } from "@/lib/catalog-search";
 import { getTranslator } from "@/lib/i18n-server";
@@ -75,62 +77,93 @@ export default async function ImoveisPage({ searchParams }: PageProps) {
     );
   }
 
+  const resultCount = near ? result.entries.length : properties.length;
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="mb-4 font-display text-2xl text-ink">
-        {t("Imóveis disponíveis")}
-      </h1>
-      <FilterBar types={types} regions={regions} current={params} />
-
-      <div className="mb-6"><FullSearchLink /></div>
-      {filterError && <p className="mb-4 text-red-800" role="alert">{t(filterError)}</p>}
-      {near && !unavailable && !filterError && (
-        <section className="mb-6 rounded-2xl border border-orange-200 bg-orange-50 p-4"
-          aria-live="polite">
-          <h2 className="text-lg font-semibold text-ink">
-            {result.kind === "exact"
-              ? <>{t("Encontramos imóveis na região solicitada:")} {near}</>
-              : result.kind === "nearby"
-                ? <>{t("Não encontramos imóveis no local solicitado:")} {near}</>
-                : result.kind === "distant"
-                  ? <>{t("Não encontramos imóveis próximos de")} {near}</>
-                  : result.kind === "text"
-                    ? <>{t("Encontramos correspondências para")} {near}</>
-                    : <>{t("Nenhum imóvel encontrado para")} {near}</>}
-          </h2>
-          <p className="mt-1 text-sm text-slate-soft">
-            {result.kind === "nearby"
-              ? <>{t("Estas são as opções reais disponíveis nos arredores, até")} {result.radiusKm} {t("km em linha reta. Veja o trajeto de transporte público no Google Maps.")}</>
-              : result.kind === "exact"
-                ? t("Estas opções correspondem ao local que você procurou.")
-                : result.kind === "distant"
-                  ? t("Não temos opções nos arredores imediatos. Veja os imóveis mais próximos do catálogo, mesmo que sejam mais distantes.")
-                  : result.kind === "text"
-                    ? t("A estação ou região não pôde ser localizada no mapa. Estas são correspondências pelo nome, sem distância confirmada.")
-                    : t("Não encontramos opções que atendam aos filtros ou não foi possível localizar a região. Tente informar uma estação ou postcode completo.")}
+    <div className="bg-[#f2f7f4]">
+      <div className="mx-auto max-w-[100rem] px-4 pb-12 pt-5 sm:px-6 lg:px-8">
+        <header className="mb-7 rounded-3xl border border-emerald-900/10 bg-gradient-to-br from-[#e6f1ea] to-[#d9eee4] px-6 py-10 sm:px-12 sm:py-14">
+          <h1 className="text-4xl font-bold tracking-tight text-emerald-950 sm:text-6xl">
+            {t("Busca de imóveis")}
+          </h1>
+          <p className="mt-4 max-w-2xl text-base text-emerald-950/85 sm:text-lg">
+            {t("Encontre imóveis em Londres e veja as fotos de cada anúncio.")}
           </p>
-          <p className="mt-2 text-xs text-slate-soft">
-            {t("A busca considera apenas anúncios disponíveis que atendem aos demais filtros.")}
-          </p>
-        </section>
-      )}
+        </header>
+        <div className="grid items-start gap-6 md:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
+          <aside aria-label={t("Filtros")}>
+            <FilterBar types={types} regions={regions} current={params} />
+          </aside>
+          <section aria-labelledby="property-results" className="min-w-0">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 id="property-results" className="text-2xl font-bold tracking-tight text-emerald-950 sm:text-3xl">
+                  {t("Imóveis encontrados")}
+                </h2>
+                {!unavailable && !filterError && (
+                  <p role="status" className="mt-1 text-sm text-emerald-950/85">
+                    {t(resultCount === 1 ? "{count} imóvel encontrado" : "{count} imóveis encontrados").replace("{count}", String(resultCount))}
+                  </p>
+                )}
+              </div>
+              <SearchSort sort={filters.sort} />
+            </div>
+              {filterError && <p className="mb-4 text-red-800" role="alert">{t(filterError)}</p>}
+              {near && !unavailable && !filterError && (
+                <section className="mb-6 rounded-2xl border border-orange-200 bg-orange-50 p-4"
+                  aria-live="polite">
+                  <h2 className="text-lg font-semibold text-ink">
+                    {result.kind === "exact"
+                      ? <>{t("Encontramos imóveis na região solicitada:")} {near}</>
+                      : result.kind === "nearby"
+                        ? <>{t("Não encontramos imóveis no local solicitado:")} {near}</>
+                        : result.kind === "distant"
+                          ? <>{t("Não encontramos imóveis próximos de")} {near}</>
+                          : result.kind === "text"
+                            ? <>{t("Encontramos correspondências para")} {near}</>
+                            : <>{t("Nenhum imóvel encontrado para")} {near}</>}
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-soft">
+                    {result.kind === "nearby"
+                      ? <>{t("Estas são as opções reais disponíveis nos arredores, até")} {result.radiusKm} {t("km em linha reta. Veja o trajeto de transporte público no Google Maps.")}</>
+                      : result.kind === "exact"
+                        ? t("Estas opções correspondem ao local que você procurou.")
+                        : result.kind === "distant"
+                          ? t("Não temos opções nos arredores imediatos. Veja os imóveis mais próximos do catálogo, mesmo que sejam mais distantes.")
+                          : result.kind === "text"
+                            ? t("A estação ou região não pôde ser localizada no mapa. Estas são correspondências pelo nome, sem distância confirmada.")
+                            : t("Não encontramos opções que atendam aos filtros ou não foi possível localizar a região. Tente informar uma estação ou postcode completo.")}
+                  </p>
+                  <p className="mt-2 text-xs text-slate-soft">
+                    {t("A busca considera apenas anúncios disponíveis que atendem aos demais filtros.")}
+                  </p>
+                </section>
+              )}
 
-      {filterError ? null : unavailable ? (
-        <p role="status">
-          {t(
-            "Catálogo temporariamente indisponível. Você pode enviar suas preferências pelo WhatsApp.",
-          )}
-        </p>
-      ) : near ? (
-        <NearbyPropertyGrid entries={result.entries} near={near} />
-      ) : (
-        <PropertyGrid properties={properties} />
-      )}
+              {filterError ? null : unavailable ? (
+                <p role="status">
+                  {t(
+                    "Catálogo temporariamente indisponível. Você pode enviar suas preferências pelo WhatsApp.",
+                  )}
+                </p>
+              ) : (
+                <PropertyComparison key={JSON.stringify(filters) + near} listings={
+                  (near ? result.entries.map(entry => entry.property) : properties).map(({
+                    id, type, area, region, price, price_frequency, capacity, bedrooms, bills_included, available_from,
+                  }) => ({ id, type, area, region, price, price_frequency, capacity, bedrooms, bills_included, available_from }))
+                }>
+                  {near ? <NearbyPropertyGrid entries={result.entries} near={near} /> : <PropertyGrid properties={properties} />}
+                </PropertyComparison>
+              )}
 
-      {!unavailable && !filterError && (
-        <TrackSearch filters={{ ...filters, near: near || undefined }}
-          resultCount={near ? result.entries.length : properties.length} />
-      )}
+              {!unavailable && !filterError && (
+                <TrackSearch filters={{ ...filters, near: near || undefined }}
+                  resultCount={resultCount} />
+              )}
+            <div className="mt-6"><FullSearchLink /></div>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

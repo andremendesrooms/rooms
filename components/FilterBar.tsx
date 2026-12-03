@@ -19,7 +19,6 @@ export default async function FilterBar({
     people?: string;
     housingQuery?: string;
     minPrice?: string;
-    sort?: string;
     region?: string;
     maxPrice?: string;
     priceFrequency?: string;
@@ -33,11 +32,16 @@ export default async function FilterBar({
   const t = await getTranslator();
   return (
     <form
+      id="property-filters"
       action="/imoveis"
       method="get"
-      className="mb-6 grid grid-cols-2 gap-2 rounded-xl border border-black/5 bg-white p-3 sm:grid-cols-3 lg:grid-cols-5"
+      className="grid min-w-0 gap-4 rounded-2xl border border-emerald-950/10 bg-white p-5 [&_.field]:mt-2 [&_.field]:w-full"
     >
-      <label htmlFor="filter-near" className="col-span-2 block text-xs font-semibold text-ink sm:col-span-3 lg:col-span-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-950/10 pb-4">
+        <h2 className="text-lg font-semibold">{t("Filtros")}</h2>
+        <a className="text-sm font-semibold text-route-green underline" href="/imoveis">{t("Limpar filtros")}</a>
+      </div>
+      <label htmlFor="filter-near" className="block text-sm font-semibold text-ink">
         {t("Perto de qual estação, região ou postcode?")}
         <input id="filter-near" type="search" name="near"
           maxLength={80} autoComplete="off"
@@ -49,34 +53,7 @@ export default async function FilterBar({
           {t("Proximidade geográfica; compare o tempo de transporte público no Google Maps.")}
         </span>
       </label>
-      <select
-        aria-label={t("Tipo de imóvel")}
-        name="type"
-        defaultValue={current.type ?? ""}
-        className="field"
-      >
-        <option value="">{t("Todos os tipos")}</option>
-        {types.map((type) => (
-          <option key={type} value={type}>
-            {t(catalogTypeLabels[type] ?? type)}
-          </option>
-        ))}
-      </select>
-
-      <select
-        aria-label={t("Ocupação")}
-        name="occupancy"
-        defaultValue={current.occupancy ?? ""}
-        className="field"
-      >
-        <option value="">{t("Qualquer ocupação")}</option>
-        {Object.entries(OCCUPANCY_LABELS).map(([value, label]) => (
-          <option key={value} value={value}>
-            {t(label)}
-          </option>
-        ))}
-      </select>
-
+      <label className="text-sm font-semibold">{t("Região")}
       <select
         aria-label={t("Região")}
         name="region"
@@ -90,11 +67,29 @@ export default async function FilterBar({
           </option>
         ))}
       </select>
-
+      </label>
+      <label className="text-sm font-semibold">{t("Tipo de imóvel")}
+      <select
+        aria-label={t("Tipo de imóvel")}
+        name="type"
+        defaultValue={current.type ?? ""}
+        className="field"
+      >
+        <option value="">{t("Todos os tipos")}</option>
+        {types.map((type) => (
+          <option key={type} value={type}>
+            {t(catalogTypeLabels[type] ?? type)}
+          </option>
+        ))}
+      </select>
+      </label>
+      <label className="text-sm font-semibold">{t("Escreva aqui o que você procura")}
       <input type="search" name="housingQuery" maxLength={80}
         aria-label={t("Escreva aqui o que você procura")}
         placeholder={t("Ex.: casa ou flat de 3 quartos")}
         defaultValue={current.housingQuery ?? ""} className="field" />
+      </label>
+      <label className="text-sm font-semibold">{t("Número de pessoas")}
       <select name="people" aria-label={t("Número de pessoas")}
         defaultValue={current.people ?? ""} className="field">
         <option value="">{t("Qualquer número de pessoas")}</option>
@@ -102,11 +97,22 @@ export default async function FilterBar({
           <option key={count} value={count}>{count} {t(count === 1 ? "pessoa" : "pessoas")}</option>
         ))}
       </select>
-      <select name="sort" aria-label={t("Ordenar por")} defaultValue={current.sort ?? ""} className="field">
-        <option value="">{t("Disponibilidade")}</option>
-        <option value="lowest">{t("Menor preço")}</option>
-        <option value="highest">{t("Maior preço")}</option>
+      </label>
+      <label className="text-sm font-semibold">{t("Ocupação")}
+      <select
+        aria-label={t("Ocupação")}
+        name="occupancy"
+        defaultValue={current.occupancy ?? ""}
+        className="field"
+      >
+        <option value="">{t("Qualquer ocupação")}</option>
+        {Object.entries(OCCUPANCY_LABELS).map(([value, label]) => (
+          <option key={value} value={value}>
+            {t(label)}
+          </option>
+        ))}
       </select>
+      </label>
       <input type="number" name="minPrice" min={0} step="0.01"
         aria-label={t("Preço mínimo (£)")} placeholder={t("Preço mínimo (£)")}
         defaultValue={current.minPrice ?? ""} className="field" />
@@ -158,10 +164,9 @@ export default async function FilterBar({
         <input type="checkbox" name="noDocumentation" value="1" defaultChecked={current.noDocumentation === "1"} className="h-4 w-4 accent-orange-600" />
         {t("Sem burocracia")}
       </label>
-      <a className="self-center text-sm underline" href="/imoveis">{t("Limpar filtros")}</a>
       <button
         type="submit"
-        className="col-span-2 rounded-lg bg-ink px-4 py-2 font-medium text-paper transition hover:bg-ink/90 sm:col-span-1"
+        className="min-h-11 rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white transition hover:bg-emerald-800"
       >
         {t("Filtrar")}
       </button>

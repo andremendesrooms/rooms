@@ -8,8 +8,8 @@ export type LiveProperty = PropertyWithPhotos & {
 };
 
 export const catalogTypeLabels: Record<string, string> = {
-  single: "Single",
-  double: "Double",
+  single: "Quarto pra 1",
+  double: "Quarto double pra 2",
   suite: "Suíte",
   studio: "Studio",
   "flat-1": "Flat/Casa de 1 quarto",
@@ -73,7 +73,7 @@ const typeAliases: Record<string, string[]> = {
 };
 
 export function matchesCatalogType(
-  property: Pick<PropertyWithPhotos, "type" | "bedrooms"> & { kind?: string },
+  property: Pick<PropertyWithPhotos, "type" | "bedrooms" | "capacity"> & { kind?: string },
   filter?: string,
 ): boolean {
   if (!filter) return true;
@@ -85,6 +85,9 @@ export function matchesCatalogType(
   if (legacyBedrooms) {
     return home(kind) && (legacyBedrooms[1] !== "1" || kind !== "casa")
       && property.bedrooms === Number(legacyBedrooms[1]);
+  }
+  if (property.kind === "quarto" && (filter === "single" || filter === "double")) {
+    return property.capacity === (filter === "single" ? 1 : 2);
   }
   if (filter === "quarto") {
     return property.kind === "quarto" || [...typeAliases.single, ...typeAliases.double].includes(property.type);

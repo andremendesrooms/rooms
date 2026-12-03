@@ -1574,5 +1574,101 @@
     "it": "Casa con almeno 6 camere",
     "fr": "Maison avec 6 chambres ou plus",
     "pl": "Dom z co najmniej 6 sypialniami"
+  },
+  "Busca de imóveis": {
+    "pt": "Busca de imóveis",
+    "en": "Property search",
+    "es": "Búsqueda de viviendas",
+    "it": "Ricerca immobili",
+    "fr": "Recherche de logements",
+    "pl": "Wyszukiwanie mieszkań"
+  },
+  "Filtros": {
+    "pt": "Filtros",
+    "en": "Filters",
+    "es": "Filtros",
+    "it": "Filtri",
+    "fr": "Filtres",
+    "pl": "Filtry"
+  },
+  "Encontre imóveis em Londres e veja as fotos de cada anúncio.": {
+    "pt": "Encontre imóveis em Londres e veja as fotos de cada anúncio.",
+    "en": "Find properties in London and see the photos for each listing.",
+    "es": "Encuentra viviendas en Londres y mira las fotos de cada anuncio.",
+    "it": "Trova immobili a Londra e guarda le foto di ogni annuncio.",
+    "fr": "Trouvez des logements à Londres et voyez les photos de chaque annonce.",
+    "pl": "Znajdź mieszkania w Londynie i zobacz zdjęcia każdej oferty."
+  },
+  "Imóveis encontrados": {
+    "pt": "Imóveis encontrados",
+    "en": "Properties found",
+    "es": "Viviendas encontradas",
+    "it": "Immobili trovati",
+    "fr": "Logements trouvés",
+    "pl": "Znalezione nieruchomości"
+  },
+  "{count} imóvel encontrado": {
+    "pt": "{count} imóvel encontrado",
+    "en": "{count} property found",
+    "es": "{count} vivienda encontrada",
+    "it": "{count} immobile trovato",
+    "fr": "{count} logement trouvé",
+    "pl": "Znaleziono {count} nieruchomość"
+  },
+  "{count} imóveis encontrados": {
+    "pt": "{count} imóveis encontrados",
+    "en": "{count} properties found",
+    "es": "{count} viviendas encontradas",
+    "it": "{count} immobili trovati",
+    "fr": "{count} logements trouvés",
+    "pl": "Znalezione nieruchomości: {count}"
+  },
+  "Quarto pra 1": {
+    "pt": "Quarto pra 1",
+    "en": "Room for 1",
+    "es": "Habitación para 1",
+    "it": "Camera per 1",
+    "fr": "Chambre pour 1",
+    "pl": "Pokój dla 1 osoby"
+  },
+  "Quarto double pra 2": {
+    "pt": "Quarto double pra 2",
+    "en": "Double room for 2",
+    "es": "Habitación doble para 2",
+    "it": "Camera doppia per 2",
+    "fr": "Chambre double pour 2",
+    "pl": "Pokój dwuosobowy"
+  },
+  "Selecionar para comparar": {
+    "pt": "Selecionar para comparar",
+    "en": "Select to compare",
+    "es": "Seleccionar para comparar",
+    "it": "Seleziona per confrontare",
+    "fr": "Sélectionner pour comparer",
+    "pl": "Wybierz do porównania"
+  },
+  "Comparar imóveis": {
+    "pt": "Comparar imóveis",
+    "en": "Compare properties",
+    "es": "Comparar viviendas",
+    "it": "Confronta immobili",
+    "fr": "Comparer les logements",
+    "pl": "Porównaj oferty"
+  },
+  "Limpar seleção": {
+    "pt": "Limpar seleção",
+    "en": "Clear selection",
+    "es": "Limpiar selección",
+    "it": "Cancella selezione",
+    "fr": "Effacer la sélection",
+    "pl": "Wyczyść wybór"
+  },
+  "Fechar comparação": {
+    "pt": "Fechar comparação",
+    "en": "Close comparison",
+    "es": "Cerrar comparación",
+    "it": "Chiudi confronto",
+    "fr": "Fermer la comparaison",
+    "pl": "Zamknij porównanie"
   }
 }

@@ -65,7 +65,7 @@ with live as (
 )
 select
   p.website_public_id::text as id, case c.kind
-    when 'quarto' then case when c.capacity = 1 then 'Single Room' else 'Double Room' end
+    when 'quarto' then case c.capacity when 1 then 'Single Room' when 2 then 'Double Room' else 'Room' end
     when 'suite' then 'En-suite' when 'studio' then 'Studio'
     when 'flat' then 'Flat' when 'flat-casa' then 'Flat' when 'casa' then 'House' else 'Other'
   end as type,
