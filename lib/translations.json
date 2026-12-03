@@ -1486,5 +1486,45 @@
     "it": "Anteprima privata con foto reali. Dati verificati il 3 dicembre 2026.",
     "fr": "Aperçu privé avec des photos réelles. Données vérifiées le 3 décembre 2026.",
     "pl": "Prywatny podgląd z prawdziwymi zdjęciami. Dane sprawdzono 3 grudnia 2026."
+  },
+  "Double": {
+    "pt": "Double",
+    "en": "Double",
+    "es": "Doble",
+    "it": "Doppia",
+    "fr": "Double",
+    "pl": "Dwuosobowy"
+  },
+  "Casa": {
+    "pt": "Casa",
+    "en": "House",
+    "es": "Casa",
+    "it": "Casa",
+    "fr": "Maison",
+    "pl": "Dom"
+  },
+  "Flat de 2 quartos": {
+    "pt": "Flat de 2 quartos",
+    "en": "2-bedroom flat",
+    "es": "Piso de 2 dormitorios",
+    "it": "Appartamento con 2 camere",
+    "fr": "Appartement avec 2 chambres",
+    "pl": "Mieszkanie z 2 sypialniami"
+  },
+  "Flat de 3 quartos": {
+    "pt": "Flat de 3 quartos",
+    "en": "3-bedroom flat",
+    "es": "Piso de 3 dormitorios",
+    "it": "Appartamento con 3 camere",
+    "fr": "Appartement avec 3 chambres",
+    "pl": "Mieszkanie z 3 sypialniami"
+  },
+  "Flat de 4 quartos": {
+    "pt": "Flat de 4 quartos",
+    "en": "4-bedroom flat",
+    "es": "Piso de 4 dormitorios",
+    "it": "Appartamento con 4 camere",
+    "fr": "Appartement avec 4 chambres",
+    "pl": "Mieszkanie z 4 sypialniami"
   }
 }

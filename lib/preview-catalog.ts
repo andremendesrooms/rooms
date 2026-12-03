@@ -1,3 +1,4 @@
+import { matchesCatalogType } from "./catalog-search";
 import type { PropertyFilters, PropertyWithPhotos } from "./types";
 
 // EXCLUSIVAMENTE PARA O DEPLOY PREVIEW. Dados selecionados da lista fornecida
@@ -243,22 +244,7 @@ export const previewProperties: PropertyWithPhotos[] = rows.map(
 
 export function getPreviewProperties(filters: PropertyFilters = {}, limit = 24): PropertyWithPhotos[] {
   return previewProperties.filter(property => {
-    if (filters.type) {
-      const aliases: Record<string, string[]> = {
-        quarto: ["Single Room", "Single", "Double Room", "Double"],
-        suite: ["En-suite", "Suite", "Suíte"],
-        studio: ["Studio"],
-        "Single Room": ["Single Room", "Single"],
-        "Double Room": ["Double Room", "Double"],
-        "En-suite": ["En-suite", "Suite", "Suíte"],
-        "House": ["House", "Casa"],
-      };
-      const bedrooms = /^bedrooms-([1-5])$/.exec(filters.type);
-      if (bedrooms) {
-        const homeTypes = bedrooms[1] === "1" ? ["Flat"] : ["Flat", "House", "Casa"];
-        if (!homeTypes.includes(property.type) || property.bedrooms !== Number(bedrooms[1])) return false;
-      } else if (!(aliases[filters.type] ?? [filters.type]).includes(property.type)) return false;
-    }
+    if (!matchesCatalogType(property, filters.type)) return false;
     if (filters.region && property.region !== filters.region) return false;
     if (filters.occupancy && property.occupancy !== filters.occupancy) return false;
     if (filters.maxPrice != null) {

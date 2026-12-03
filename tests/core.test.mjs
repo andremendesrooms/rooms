@@ -43,7 +43,21 @@ const photos = load("lib/photo-order.ts");
 const publication = load("lib/publication.ts");
 const format = load("lib/format.ts");
 const media = load("lib/photo-url.ts");
-const preview = load("lib/preview-catalog.ts");
+const catalogSearch = load("lib/catalog-search.ts");
+const preview = load("lib/preview-catalog.ts", { "./catalog-search": catalogSearch });
+
+test("property types follow the requested order and distinguish houses from flats", () => {
+  assert.deepEqual(Array.from(catalogSearch.catalogTypes), [
+    "single", "double", "suite", "studio", "flat-1", "flat-2", "flat-3", "flat-4", "casa",
+  ]);
+  const { matchesCatalogType } = catalogSearch;
+  const house = { kind: "casa", type: "House", bedrooms: 3 };
+  assert.equal(matchesCatalogType(house, "flat-3"), false);
+  assert.equal(matchesCatalogType(house, "casa"), true);
+  assert.equal(matchesCatalogType({ kind: "flat", type: "Flat", bedrooms: 3 }, "flat-3"), true);
+  assert.equal(matchesCatalogType({ kind: "quarto", type: "Double Room" }, "single"), false);
+  assert.equal(matchesCatalogType({ kind: "quarto", type: "Single Room" }, "single"), true);
+});
 
 test("preview postcode search uses only the dated, read-only sample", () => {
   assert.equal(preview.isVisualPreview, false);

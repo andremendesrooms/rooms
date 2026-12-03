@@ -8,10 +8,15 @@ export type LiveProperty = PropertyWithPhotos & {
 };
 
 export const catalogTypeLabels: Record<string, string> = {
-  quarto: "Quarto", suite: "Suíte", studio: "Studio",
-  "bedrooms-1": "Flat de 1 quarto", "bedrooms-2": "Casa ou flat de 2 quartos",
-  "bedrooms-3": "Casa ou flat de 3 quartos", "bedrooms-4": "Casa ou flat de 4 quartos",
-  "bedrooms-5": "Casa ou flat de 5 quartos", outro: "Outro imóvel residencial",
+  single: "Single",
+  double: "Double",
+  suite: "Suíte",
+  studio: "Studio",
+  "flat-1": "Flat de 1 quarto",
+  "flat-2": "Flat de 2 quartos",
+  "flat-3": "Flat de 3 quartos",
+  "flat-4": "Flat de 4 quartos",
+  casa: "Casa",
 };
 
 export const catalogTypes = Object.keys(catalogTypeLabels);
@@ -58,16 +63,45 @@ function convertedPrices(row: LiveProperty, filters: PropertyFilters) {
   return selected.map(price => Math.round(price * factor * 100) / 100);
 }
 
+const typeAliases: Record<string, string[]> = {
+  single: ["Single Room", "Single"],
+  double: ["Double Room", "Double"],
+  suite: ["En-suite", "Suite", "Suíte"],
+  studio: ["Studio"],
+  casa: ["House", "Casa"],
+};
+
+export function matchesCatalogType(
+  property: Pick<PropertyWithPhotos, "type" | "bedrooms"> & { kind?: string },
+  filter?: string,
+): boolean {
+  if (!filter) return true;
+  const flat = /^flat-([1-4])$/.exec(filter);
+  if (flat) {
+    return (property.kind ?? property.type.toLowerCase()) === "flat"
+      && property.bedrooms === Number(flat[1]);
+  }
+  const legacyBedrooms = /^bedrooms-([1-5])$/.exec(filter);
+  if (legacyBedrooms) {
+    const kind = property.kind ?? (typeAliases.casa.includes(property.type) ? "casa" : property.type.toLowerCase());
+    return home(kind) && (legacyBedrooms[1] !== "1" || kind !== "casa")
+      && property.bedrooms === Number(legacyBedrooms[1]);
+  }
+  if (filter === "quarto") {
+    return property.kind === "quarto" || [...typeAliases.single, ...typeAliases.double].includes(property.type);
+  }
+  const key = Object.keys(typeAliases).find(key => key === filter || typeAliases[key][0] === filter);
+  const aliases = key ? typeAliases[key] : undefined;
+  return filter === property.kind || filter === property.type || (aliases?.includes(property.type) ?? false);
+}
+
 export function filterCatalog(rows: LiveProperty[], filters: PropertyFilters) {
   const housing = parseHousing(filters.housingQuery);
   if (!housing) return [];
-  const bedrooms = /^bedrooms-([1-5])$/.exec(filters.type ?? "");
   const priceLow = Number.isFinite(filters.minPrice) ? filters.minPrice! : 0;
   const priceHigh = Number.isFinite(filters.maxPrice) ? filters.maxPrice! : Infinity;
   const matched = rows.filter(row => {
-    if (bedrooms) {
-      if (!home(row.kind) || (bedrooms[1] === "1" && row.kind === "casa") || row.bedrooms !== Number(bedrooms[1])) return false;
-    } else if (filters.type && filters.type !== row.type && filters.type !== row.kind) return false;
+    if (!matchesCatalogType(row, filters.type)) return false;
     if (housing.kinds.size && !housing.kinds.has(row.kind) &&
       !(row.kind === "flat-casa" && (housing.kinds.has("flat") || housing.kinds.has("casa")))) return false;
     if (housing.bedrooms.size && (!home(row.kind) || !housing.bedrooms.has(row.bedrooms ?? 0))) return false;
