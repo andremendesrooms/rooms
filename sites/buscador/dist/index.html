@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR" data-gtm-id="GTM-5QZ9FT6Z">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#142b2b">
+  <title>Busca de imóveis | André Mendes Rooms</title>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
+    window.gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      functionality_storage: 'denied',
+      personalization_storage: 'denied',
+      security_storage: 'granted'
+    });
+    window.gtag('set', 'allow_google_signals', false);
+    window.gtag('set', 'allow_ad_personalization_signals', false);
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <div class="brand">
+        <img src="./andre-mendes-london-rooms.png" alt="André Mendes London Rooms" width="1024" height="1024">
+      </div>
+      <a id="contact-business" class="business-contact" target="_blank" rel="noopener noreferrer">Falar com André no WhatsApp</a>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">Busca de imóveis</h1>
+        <p>Filtre acomodações em Londres e compare lado a lado as opções para a sua mudança.</p>
+      </div>
+      <div class="hero-note"><span>Última atualização</span><strong id="snapshot">—</strong><small id="inventory-sync-status" role="status">Conectando ao catálogo atualizado…</small></div>
+    </section>
+
+    <div class="workspace">
+      <aside class="filter-panel" aria-labelledby="filter-title">
+        <div class="panel-heading">
+          <h2 id="filter-title">Filtros</h2>
+          <button type="reset" form="filters" class="text-button">Limpar filtros</button>
+        </div>
+        <form id="filters" novalidate>
+          <label for="location">Postcode ou bairro</label>
+          <input id="location" name="location" type="search" placeholder="Ex. SW16 ou Streatham" maxlength="80" autocomplete="off">
+          <label for="region">Região</label>
+          <select id="region" name="region"><option value="">Todas as regiões</option></select>
+          <label for="kind">Tipo de imóvel</label>
+          <select id="kind" name="kind"><option value="">Todos os tipos</option></select>
+          <label for="housing-query">Escreva aqui o que você procura</label>
+          <input id="housing-query" name="housingQuery" type="search" placeholder="Ex. casa ou flat de 3 quartos" maxlength="80" autocomplete="off" aria-describedby="filter-error">
+          <label for="people">Número de pessoas</label>
+          <select id="people" name="people"><option value="">Qualquer ocupação</option></select>
+          <fieldset class="budget">
+            <legend>Faixa de preço</legend>
+            <label for="period" class="sr-only">Período da faixa de preço</label>
+            <select id="period" name="period"><option value="week">£ por semana</option><option value="month">£ por mês</option></select>
+            <div class="price-fields">
+              <div><label for="minimum">Mínimo (£)</label><input id="minimum" name="minimum" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-describedby="filter-error"></div>
+              <div><label for="maximum">Máximo (£)</label><input id="maximum" name="maximum" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Sem limite" aria-describedby="filter-error"></div>
+            </div>
+          </fieldset>
+          <label for="move-in">Data de entrada</label>
+          <input id="move-in" name="moveIn" type="date" aria-describedby="date-hint reservation-notice filter-error">
+          <small id="date-hint">Exibe imóveis com entrada até essa data.</small>
+          <p id="reservation-notice" class="reservation-notice" role="status"></p>
+          <label class="check-label"><input name="noDocuments" type="checkbox"><span>Sem burocracia (sem documentos)</span></label>
+          <label class="check-label"><input name="billsIncluded" type="checkbox"><span>Contas inclusas</span></label>
+          <p id="filter-error" class="field-error" role="alert" hidden></p>
+          <button class="primary search-button" type="submit">Buscar imóveis</button>
+        </form>
+      </aside>
+
+      <section class="results" aria-labelledby="results-title">
+        <div class="results-heading">
+          <div>
+            <h2 id="results-title" tabindex="-1">Imóveis encontrados</h2>
+            <p id="results-count" role="status"></p>
+            <a id="jump-to-nearby" href="#nearby-title" hidden>Ver imóveis nas proximidades</a>
+          </div>
+          <div class="sort-control">
+            <label for="sort">Ordenar por</label>
+            <select id="sort">
+              <option value="default">Disponibilidade</option>
+              <option value="lowest">Menor preço</option>
+              <option value="highest">Maior preço</option>
+            </select>
+          </div>
+        </div>
+        <div id="contact-panel" class="contact-panel" hidden>
+          <p id="contact-hint"></p>
+          <a id="send-results" class="secondary contact-link" target="_blank" rel="noopener noreferrer">Enviar busca por WhatsApp</a>
+        </div>
+        <div id="listing-grid" class="listing-grid"></div>
+        <div id="empty" class="empty" hidden>
+          <h3>Nenhum imóvel encontrado</h3>
+          <p>Amplie a faixa de preço, ajuste a data de entrada ou busque pelo início do postcode.</p>
+          <button type="reset" form="filters" class="secondary">Limpar filtros</button>
+        </div>
+        <button id="more" type="button" class="secondary more" hidden>Mostrar mais imóveis</button>
+        <section id="nearby-results" aria-labelledby="nearby-title" hidden>
+          <h3 id="nearby-title" tabindex="-1">Opções nas proximidades</h3>
+          <p>Até cerca de 4 km em linha reta entre os centros dos distritos de postcode. Os demais filtros também valem aqui.</p>
+          <div id="nearby-grid" class="listing-grid"></div>
+          <button id="more-nearby" type="button" class="secondary more" hidden>Mostrar mais opções próximas</button>
+        </section>
+    <p class="inventory-note">Preços e vagas podem mudar. Confirme a disponibilidade antes de agendar uma visita.</p>
+    <footer class="privacy-footer">
+      <button id="cookie-preferences" type="button" class="text-button">Preferências de cookies</button>
+    </footer>
+      </section>
+    </div>
+    <noscript>Ative o JavaScript no navegador para usar a busca.</noscript>
+  </main>
+  <section id="cookie-consent" class="cookie-consent" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description" hidden>
+    <div class="cookie-consent-copy">
+      <h2 id="cookie-consent-title">Sua privacidade</h2>
+      <p id="cookie-consent-description">Usamos armazenamento essencial para guardar sua escolha. Com sua autorização, usamos cookies de análise para entender o uso do catálogo e melhorar a busca. Os eventos não incluem dados pessoais ou os termos digitados.</p>
+    </div>
+    <div class="cookie-consent-actions">
+      <button id="reject-analytics" type="button" class="secondary">Rejeitar análise</button>
+      <button id="accept-analytics" type="button" class="primary">Aceitar análise</button>
+    </div>
+  </section>
+  <div id="compare-bar" class="compare-bar" hidden>
+    <div class="frame compare-bar-inner">
+      <div><strong id="selection-count" aria-live="polite"></strong><span>Compare até 3 imóveis lado a lado.</span></div>
+      <div class="compare-actions">
+        <button id="clear-selection" class="text-button" type="button">Limpar seleção</button>
+        <button id="open-comparison" class="primary" type="button">Comparar imóveis</button>
+      </div>
+    </div>
+  </div>
+  <dialog id="comparison" aria-labelledby="comparison-title">
+    <div class="dialog-heading">
+      <div><h2 id="comparison-title">Comparação de imóveis</h2><p id="comparison-period"></p></div>
+      <form method="dialog"><button class="secondary" type="submit" autofocus>Fechar</button></form>
+    </div>
+    <div id="comparison-content" class="comparison-scroll" tabindex="0" role="region" aria-label="Tabela de comparação"></div>
+    <div class="dialog-footer">
+      <a id="send-comparison" class="primary contact-link" target="_blank" rel="noopener noreferrer">Enviar opções por WhatsApp</a>
+    </div>
+  </dialog>
+  <template id="listing-card">
+    <article class="listing-card">
+      <div class="card-top"><span class="postcode"></span><span class="status"></span></div>
+      <h3 class="listing-title"></h3>
+      <p class="listing-location"></p>
+      <p class="listing-documents documents-required" hidden></p>
+      <div class="listing-price"><strong></strong><span></span></div>
+      <dl class="listing-details">
+        <div><dt>Ocupação</dt><dd class="listing-people"></dd></div>
+        <div><dt>Contas</dt><dd class="listing-bills"></dd></div>
+      </dl>
+      <button type="button" class="select-card secondary" aria-pressed="false"><span aria-hidden="true" class="select-icon"></span><span class="select-label">Selecionar para comparar</span></button>
+    </article>
+  </template>
+</body>
+</html>
