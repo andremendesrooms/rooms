@@ -1526,5 +1526,53 @@
     "it": "Appartamento con 4 camere",
     "fr": "Appartement avec 4 chambres",
     "pl": "Mieszkanie z 4 sypialniami"
+  },
+  "Flat/Casa de 1 quarto": {
+    "pt": "Flat/Casa de 1 quarto",
+    "en": "1-bedroom flat/house",
+    "es": "Piso/casa de 1 dormitorios",
+    "it": "Appartamento/casa con 1 camere",
+    "fr": "Appartement/maison avec 1 chambres",
+    "pl": "Mieszkanie/dom, 1 sypialni"
+  },
+  "Flat/Casa de 2 quartos": {
+    "pt": "Flat/Casa de 2 quartos",
+    "en": "2-bedroom flat/house",
+    "es": "Piso/casa de 2 dormitorios",
+    "it": "Appartamento/casa con 2 camere",
+    "fr": "Appartement/maison avec 2 chambres",
+    "pl": "Mieszkanie/dom, 2 sypialni"
+  },
+  "Flat/Casa de 3 quartos": {
+    "pt": "Flat/Casa de 3 quartos",
+    "en": "3-bedroom flat/house",
+    "es": "Piso/casa de 3 dormitorios",
+    "it": "Appartamento/casa con 3 camere",
+    "fr": "Appartement/maison avec 3 chambres",
+    "pl": "Mieszkanie/dom, 3 sypialni"
+  },
+  "Flat/Casa de 4 quartos": {
+    "pt": "Flat/Casa de 4 quartos",
+    "en": "4-bedroom flat/house",
+    "es": "Piso/casa de 4 dormitorios",
+    "it": "Appartamento/casa con 4 camere",
+    "fr": "Appartement/maison avec 4 chambres",
+    "pl": "Mieszkanie/dom, 4 sypialni"
+  },
+  "Flat/Casa de 5 quartos": {
+    "pt": "Flat/Casa de 5 quartos",
+    "en": "5-bedroom flat/house",
+    "es": "Piso/casa de 5 dormitorios",
+    "it": "Appartamento/casa con 5 camere",
+    "fr": "Appartement/maison avec 5 chambres",
+    "pl": "Mieszkanie/dom, 5 sypialni"
+  },
+  "Casa de 6+ quartos": {
+    "pt": "Casa de 6+ quartos",
+    "en": "House with 6+ bedrooms",
+    "es": "Casa de 6 o más dormitorios",
+    "it": "Casa con almeno 6 camere",
+    "fr": "Maison avec 6 chambres ou plus",
+    "pl": "Dom z co najmniej 6 sypialniami"
   }
 }

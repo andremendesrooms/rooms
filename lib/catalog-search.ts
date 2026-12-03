@@ -12,11 +12,12 @@ export const catalogTypeLabels: Record<string, string> = {
   double: "Double",
   suite: "Suíte",
   studio: "Studio",
-  "flat-1": "Flat de 1 quarto",
-  "flat-2": "Flat de 2 quartos",
-  "flat-3": "Flat de 3 quartos",
-  "flat-4": "Flat de 4 quartos",
-  casa: "Casa",
+  "flat-1": "Flat/Casa de 1 quarto",
+  "flat-2": "Flat/Casa de 2 quartos",
+  "flat-3": "Flat/Casa de 3 quartos",
+  "flat-4": "Flat/Casa de 4 quartos",
+  "flat-5": "Flat/Casa de 5 quartos",
+  "casa-6-plus": "Casa de 6+ quartos",
 };
 
 export const catalogTypes = Object.keys(catalogTypeLabels);
@@ -76,14 +77,12 @@ export function matchesCatalogType(
   filter?: string,
 ): boolean {
   if (!filter) return true;
-  const flat = /^flat-([1-4])$/.exec(filter);
-  if (flat) {
-    return (property.kind ?? property.type.toLowerCase()) === "flat"
-      && property.bedrooms === Number(flat[1]);
-  }
+  const kind = property.kind ?? (typeAliases.casa.includes(property.type) ? "casa" : property.type.toLowerCase());
+  if (filter === "casa-6-plus") return kind === "casa" && (property.bedrooms ?? 0) >= 6;
+  const flatOrHouse = /^flat-([1-5])$/.exec(filter);
+  if (flatOrHouse) return home(kind) && property.bedrooms === Number(flatOrHouse[1]);
   const legacyBedrooms = /^bedrooms-([1-5])$/.exec(filter);
   if (legacyBedrooms) {
-    const kind = property.kind ?? (typeAliases.casa.includes(property.type) ? "casa" : property.type.toLowerCase());
     return home(kind) && (legacyBedrooms[1] !== "1" || kind !== "casa")
       && property.bedrooms === Number(legacyBedrooms[1]);
   }

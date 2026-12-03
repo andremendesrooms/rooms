@@ -46,13 +46,18 @@ const media = load("lib/photo-url.ts");
 const catalogSearch = load("lib/catalog-search.ts");
 const preview = load("lib/preview-catalog.ts", { "./catalog-search": catalogSearch });
 
-test("property types follow the requested order and distinguish houses from flats", () => {
+test("property types group flats and houses by bedrooms and include houses with six or more", () => {
   assert.deepEqual(Array.from(catalogSearch.catalogTypes), [
-    "single", "double", "suite", "studio", "flat-1", "flat-2", "flat-3", "flat-4", "casa",
+    "single", "double", "suite", "studio", "flat-1", "flat-2", "flat-3", "flat-4", "flat-5", "casa-6-plus",
   ]);
   const { matchesCatalogType } = catalogSearch;
   const house = { kind: "casa", type: "House", bedrooms: 3 };
-  assert.equal(matchesCatalogType(house, "flat-3"), false);
+  assert.equal(matchesCatalogType(house, "flat-3"), true);
+  assert.equal(matchesCatalogType(house, "casa-6-plus"), false);
+  assert.equal(matchesCatalogType({ ...house, bedrooms: 5 }, "flat-5"), true);
+  assert.equal(matchesCatalogType({ ...house, bedrooms: 6 }, "casa-6-plus"), true);
+  assert.equal(matchesCatalogType({ ...house, bedrooms: 7 }, "casa-6-plus"), true);
+  assert.equal(matchesCatalogType({ kind: "flat", type: "Flat", bedrooms: 6 }, "casa-6-plus"), false);
   assert.equal(matchesCatalogType(house, "casa"), true);
   assert.equal(matchesCatalogType({ kind: "flat", type: "Flat", bedrooms: 3 }, "flat-3"), true);
   assert.equal(matchesCatalogType({ kind: "quarto", type: "Double Room" }, "single"), false);
