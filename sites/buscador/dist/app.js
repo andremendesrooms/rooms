@@ -87,9 +87,14 @@ function personCount(value) {
 
 function occupancy(listing) {
   if (listing.occupancyLabel) return listing.occupancyLabel;
-  if (!listing.capacity) return "A confirmar";
-  if (listing.adultsOnly) return listing.capacity === 1 ? "1 adulto" : "Até " + listing.capacity + " adultos";
-  return listing.capacity === 1 ? "1 pessoa" : "Até " + personCount(listing.capacity);
+  if (listing.adultsOnly && listing.capacity) {
+    return listing.capacity === 1 ? "1 adulto" : "Até " + listing.capacity + " adultos";
+  }
+  const capacity = listing.capacity === 1 ? "1 pessoa"
+    : listing.capacity ? "Até " + personCount(listing.capacity) : "Capacidade a confirmar";
+  if (listing.adultsOnly) return capacity + " · somente adultos";
+  if (listing.acceptsChildren === true) return capacity + " · aceita crianças";
+  return capacity;
 }
 
 function documentationLabel(listing) {
@@ -341,11 +346,11 @@ function mapLiveListing(row) {
     region: row.region || "",
     capacity: row.capacity == null ? null : Number(row.capacity),
     adultsOnly: row.adults_only === true,
+    acceptsChildren: row.accepts_children,
     occupancyLabel: row.occupancy_label || undefined,
     price,
     bills: row.bills || "A confirmar",
     state: row.state,
-    listingNote: row.possible_duplicate ? "Possível duplicidade a conferir" : undefined,
     availableFrom: row.available_from || null,
     noDocumentsRequired: row.no_documents_required === true,
     requiredDocuments: row.documentation_required ? [] : undefined,

@@ -17,6 +17,10 @@ begin
   assert app_private.search_capacity('Até 2 (padrão; confirmar)') is null;
   assert app_private.search_amount('1,250.50') = 1250.50;
   assert app_private.search_public_unit('Room A') = 'Room A';
+  assert app_private.search_capacity('2 pessoas + criança (respeitar capacidade autorizada)') = 2;
+  assert app_private.search_public_bills('Inclusas; Council Tax e internet à parte', 'true')
+    = 'Contas parcialmente inclusas · Council Tax e internet à parte';
+  assert app_private.search_public_bills('Não inclusas', 'true') = 'Não inclusas';
 
   select r.* into strict baseline
   from inventory_source_records r
@@ -103,11 +107,13 @@ begin
 
   assert not exists (select from search_inventory_public where id like 'l2-%' and not documentation_required);
   assert exists (select from search_inventory_public where id like 'l2-%' and state = 'listed');
-  select id into strict lista_2_id from lista_2_busca where disponivel_buscador order by id limit 1;
+  select id into strict lista_2_id from lista_2_busca where disponivel_buscador and duplicidade_a_conferir is false order by id limit 1;
   update lista_2_busca set disponibilidade_label = 'Disponibilidade confirmada' where id = lista_2_id;
   assert exists(select from search_inventory_public where id = 'l2-' || md5(lista_2_id)
     and state = 'confirmed' and documentation_required);
-  update lista_2_busca set disponibilidade_label = 'Reservado' where id = lista_2_id;
+  update lista_2_busca set duplicidade_a_conferir = true where id = lista_2_id;
+  assert not exists(select from search_inventory_public where id = 'l2-' || md5(lista_2_id));
+  update lista_2_busca set duplicidade_a_conferir = false, disponibilidade_label = 'Reservado' where id = lista_2_id;
   assert not exists(select from search_inventory_public where id = 'l2-' || md5(lista_2_id));
   assert (select count(*) = count(distinct id) from search_inventory_public);
   assert not has_table_privilege('anon','inventory_source_records','select');

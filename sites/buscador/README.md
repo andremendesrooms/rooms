@@ -19,8 +19,8 @@ do GitHub é o catálogo legado. O Sites usa um Git próprio.
   Atualizações sem correspondência única exigem revisão na origem.
 - Intercale alterações pontuais pela data da lista e pelo horário de entrada.
   Um novo lote completo estabelece a base do fornecedor. Quartos distintos
-  no mesmo endereço são preservados. A sinalização existente de possível
-  duplicidade da Lista 2 aparece para conferência.
+  no mesmo endereço são preservados. As ofertas sinalizadas como possíveis
+  duplicidades da Lista 2 ficam bloqueadas até a Central limpar o marcador.
 - `app_private.search_supplier_controls` admite desativação explícita
   usando o nome normalizado, sem acentos removidos, em `supplier_key`.
   Fornecedores de importações oficiais sem cadastro de controle são elegíveis.
@@ -40,7 +40,8 @@ do GitHub é o catálogo legado. O Sites usa um Git próprio.
      -f supabase/catalog-functions.sql \
      -f supabase/refresh-search-inventory.sql \
      -f supabase/public-search.sql
-   psql "$ROOMS_VALIDATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/synchronization.sql
+   psql "$ROOMS_VALIDATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
+     -f tests/reconciled-inventory.sql -f tests/synchronization.sql
    psql "$ROOMS_VALIDATION_DATABASE_URL" -X -At -v ON_ERROR_STOP=1 \
      -c 'select public.read_search_inventory()' > /tmp/rooms-public-validation.json
    node tests/frontend.mjs /tmp/rooms-public-validation.json
@@ -52,7 +53,11 @@ do GitHub é o catálogo legado. O Sites usa um Git próprio.
    `/rest/v1/rpc/read_search_inventory` com a chave publicável do ambiente,
    e teste no navegador busca, comparação, WhatsApp e consentimento do GTM.
 2. Após a aprovação, aplique os mesmos três arquivos SQL na produção em uma
-   única transação e verifique a RPC com a chave publicável. A versão anterior
+   única transação e verifique a RPC com a chave publicável. Se o inventário
+   ainda estiver no ponto da reconciliação, inclua `tests/reconciled-inventory.sql`
+   ao final da transação para impedir a aplicação em caso de divergência.
+   Se a Central já registrou novas alterações, valide os totais e casos
+   atualizados da Central antes de aplicar a migração. A versão anterior
    do Sites ainda pode ler os itens elegíveis em `search_inventory_catalog`.
 3. Abra o checkout do **projeto Sites existente** usando a credencial de fonte
    emitida pelo Sites. Copie `.openai/hosting.json` e `dist/` deste

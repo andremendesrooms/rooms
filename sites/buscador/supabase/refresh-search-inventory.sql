@@ -95,7 +95,12 @@ begin
   ), source_rows as (
     select r.*,
       lower(concat_ws(' ',nullif(r.availability_text,''),r.source_payload->>'date')) as availability_value,
-      coalesce(nullif(r.source_payload->>'available_from',''), nullif(r.source_payload->>'date',''), nullif(r.availability_text,'')) as date_value,
+      case when btrim(r.source_payload->>'date') ~ '^\d{1,2}/\d{1,2}$'
+        then r.source_payload->>'date'
+        when btrim(r.availability_text) ~ '^\d{1,2}/\d{1,2}$'
+        then r.availability_text
+        else coalesce(nullif(r.source_payload->>'available_from',''),
+          nullif(r.source_payload->>'date',''), nullif(r.availability_text,'')) end as date_value,
       lower(btrim(coalesce(r.source_payload->>'status','active'))) as source_status
     from effective r
   ),
@@ -123,7 +128,9 @@ begin
         when lower(coalesce(r.price_text,'')) ~ '/[[:space:]]*(mês|mes|month)|pcm|por mês' then 'month'
         when lower(coalesce(r.price_text,'')) ~ '/[[:space:]]*(sem|week)|pw\y|por semana' then 'week'
         when app_private.search_amount(r.source_payload->>'price_monthly') is not null
-          and app_private.search_amount(r.source_payload->>'price_weekly') is null then 'month'
+          and (app_private.search_amount(r.source_payload->>'price_weekly') is null
+            or app_private.search_amount(r.source_payload->>'price_weekly')
+              = app_private.search_amount(r.source_payload->>'price_weekly_equivalent')) then 'month'
         when lower(r.source_payload->>'price_frequency') in ('week','month') then lower(r.source_payload->>'price_frequency')
         when app_private.search_amount(r.source_payload->>'price_monthly') is not null then 'month'
         when app_private.search_amount(r.source_payload->>'price_weekly') is not null then 'week'
@@ -140,24 +147,32 @@ begin
     nullif(r.source_payload->>'area',''),
     r.normalized_region,
     r.normalized_capacity,
-    case when lower(coalesce(r.source_payload->>'people','')) ~ 'adult'
-      or lower(r.source_payload->>'accepts_children') = 'false' then true end,
-    null,
+    case
+      when lower(r.source_payload->>'accepts_children') = 'true' then false
+      when lower(r.source_payload->>'accepts_children') = 'false'
+        or lower(coalesce(r.source_payload->>'people','')) ~ 'adult' then true
+    end,
+    case
+      when r.normalized_capacity is not null
+        and lower(r.source_payload->>'accepts_children') = 'true'
+        and lower(r.source_payload->>'people') ~ '\+\s*criança'
+      then r.normalized_capacity || ' pessoas + criança (sujeito à capacidade autorizada)'
+    end,
     app_private.search_amount(r.source_payload->>'price_single'),
     app_private.search_amount(r.source_payload->>'price_couple'),
     coalesce(app_private.search_amount(r.source_payload->>'price_weekly'),
       case when r.normalized_period = 'week' then
-        app_private.search_amount(substring(r.price_text from '^\s*£?\s*([0-9,.]+)\s*(?:/|$)')) end),
+        coalesce(app_private.search_amount(r.source_payload->>'price_couple'),
+          app_private.search_amount(r.source_payload->>'price_single'),
+          app_private.search_amount(substring(r.price_text from '^\s*£?\s*([0-9,.]+)\s*(?:/|$)'))) end),
     coalesce(app_private.search_amount(r.source_payload->>'price_monthly'),
       case when r.normalized_period = 'month' then
-        app_private.search_amount(substring(r.price_text from '^\s*£?\s*([0-9,.]+)\s*(?:/|$)')) end),
+        coalesce(app_private.search_amount(r.source_payload->>'price_couple'),
+          app_private.search_amount(r.source_payload->>'price_single'),
+          app_private.search_amount(substring(r.price_text from '^\s*£?\s*([0-9,.]+)\s*(?:/|$)'))) end),
     case when r.price_text ~* '^[£0-9,. /()–-]+(semana|mês|mes|week|month|pcm|pw)?[[:space:]]*$' then r.price_text end,
     r.normalized_period,
-    case
-      when lower(coalesce(r.source_payload->>'bill_status','')) like '%não inclus%' or lower(coalesce(r.source_payload->>'bill_status','')) like '%nao inclus%' then 'Não inclusas'
-      when lower(coalesce(r.source_payload->>'bill_status','')) like '%inclus%' then 'Inclusas'
-      else 'A confirmar'
-    end,
+    app_private.search_public_bills(r.source_payload->>'bill_status', r.source_payload->>'bills_included'),
     case
       when r.source_status in ('active','available') and (
         lower(r.availability_value) like '%imediat%' or r.normalized_available_from is not null
@@ -171,7 +186,7 @@ begin
     r.snapshot_date,
     (
       r.source_status in ('active','available')
-      and r.availability_value !~ 'confirm|pending|penden|booked|let agreed|superseded'
+      and r.availability_value !~ 'confirm|pending|penden|booked|let agreed|superseded|indispon|unavail'
       and lower(r.availability_value) not like '%reserv%'
       and lower(r.availability_value) not like '%alugad%'
       and lower(r.availability_value) not like '%rented%'

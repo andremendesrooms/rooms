@@ -3,7 +3,7 @@
 create or replace view public.search_inventory_public with (security_barrier = true) as
 select id, kind, title, unit, postcode, area, region, capacity, adults_only, occupancy_label,
   price_single, price_couple, price_weekly, price_monthly, price_period, bills, state, available_from,
-  no_documents_required, documentation_required, accepts_children, source_snapshot_date, false as possible_duplicate
+  no_documents_required, documentation_required, accepts_children, source_snapshot_date
 from public.search_inventory_catalog
 where is_searchable and state in ('immediate','dated')
 union all
@@ -28,9 +28,10 @@ select 'l2-' || md5(id),
   'A confirmar',
   case when lower(btrim(disponibilidade_label)) in ('confirmada','disponibilidade confirmada','disponível confirmado')
     then 'confirmed' else 'listed' end,
-  null::date, false, true, null::boolean, data_lista, coalesce(duplicidade_a_conferir,false)
+  null::date, false, true, null::boolean, data_lista
 from public.lista_2_busca
 where disponivel_buscador
+  and duplicidade_a_conferir is false
   and nullif(btrim(postcode),'') is not null
   and lower(btrim(disponibilidade_label)) in (
     'a confirmar','disponibilidade a confirmar','confirmada','disponibilidade confirmada','disponível confirmado'

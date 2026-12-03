@@ -52,3 +52,22 @@ $$;
 revoke execute on function app_private.search_available_date(text,date),
   app_private.search_capacity(text), app_private.search_amount(text), app_private.search_public_unit(text)
   from public, anon, authenticated;
+
+create or replace function app_private.search_public_bills(bill_status text, included text)
+returns text language sql immutable set search_path = pg_catalog as $$
+  select case
+    when bill_status ~* 'council tax.*internet|internet.*council tax'
+      then 'Contas parcialmente inclusas · Council Tax e internet à parte'
+    when bill_status ~* 'eletricidade.*council tax|council tax.*eletricidade'
+      then 'Contas parcialmente inclusas · eletricidade e Council Tax à parte'
+    when bill_status ~* 'council tax'
+      then 'Contas parcialmente inclusas · Council Tax à parte'
+    when bill_status ~* '^(não|nao) inclus' then 'Não inclusas'
+    when bill_status ~* 'à parte|exceto|parcial|separad' then 'Contas parcialmente inclusas · exceções a confirmar'
+    when bill_status ~* '^inclus' then 'Inclusas'
+    when nullif(btrim(bill_status),'') is null and lower(included) = 'true' then 'Inclusas'
+    when nullif(btrim(bill_status),'') is null and lower(included) = 'false' then 'Não inclusas'
+    else 'A confirmar'
+  end;
+$$;
+revoke execute on function app_private.search_public_bills(text,text) from public, anon, authenticated;
