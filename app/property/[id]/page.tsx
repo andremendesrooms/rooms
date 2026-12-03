@@ -1,3 +1,4 @@
+import FullSearchLink from "@/components/FullSearchLink";
 import { getTranslator } from "@/lib/i18n-server";
 import Image from "next/image";
 import Badge from "@/components/Badge";
@@ -45,11 +46,16 @@ export default async function PropertyPage({
         </p>
         <div className="mt-8 text-left">
           <PropertyGrid properties={suggestions} />
+          <div className="mt-6"><FullSearchLink /></div>
         </div>
       </div>
     );
   }
 
+  const nearbyAmenities = [
+    ["Estação", property.station_walk], ["Mercado", property.market_walk],
+    ["Ônibus", property.bus_walk], ["Academia", property.gym_walk],
+  ] as const;
   const activeFeatures = Object.entries(FEATURE_LABELS).filter(
     ([key]) => property[key as keyof typeof property] === true,
   );
@@ -67,6 +73,7 @@ export default async function PropertyPage({
             >
               <Image
                 src={url}
+                unoptimized
                 alt={propertyLabel(property)}
                 fill
                 sizes="(max-width: 640px) 50vw, 25vw"
@@ -143,6 +150,17 @@ export default async function PropertyPage({
           </div>
         )}
       </dl>
+
+      {nearbyAmenities.some(([, value]) => value) && (
+        <section className="mt-6 rounded-2xl border border-black/10 p-4">
+          <h2 className="font-display text-xl text-ink">{t("Tempos estimados a pé")}</h2>
+          <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+            {nearbyAmenities.map(([label, value]) => value && (
+              <div key={label}><dt className="text-slate-soft">{t(label)}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       {activeFeatures.length > 0 && (
         <div className="mt-6 flex flex-wrap gap-2">

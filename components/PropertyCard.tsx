@@ -25,6 +25,7 @@ export default async function PropertyCard({
         {cover ? (
           <Image
             src={cover}
+            unoptimized
             alt={propertyLabel(property)}
             fill
             sizes="(max-width: 768px) 100vw, 33vw"
@@ -52,7 +53,7 @@ export default async function PropertyCard({
         </p>
         <p className="text-sm text-slate-soft">
           {property.type} ·{" "}
-          {[property.postcode, property.region].filter(Boolean).join(" · ")}
+          {[property.postcode, property.area, property.region].filter(Boolean).join(" · ")}
         </p>
         <p className="text-xs text-slate-soft">
           {property.available_from

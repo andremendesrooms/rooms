@@ -123,14 +123,14 @@ function inRequestedArea(property: PropertyWithPhotos, request: string): boolean
   if (!target) return false;
 
   if (postcodeKind(request)) {
-    const postcode = normalizedPostcode(property.postcode || '');
+    const postcode = normalizedPostcode(property.search_postcode || property.postcode || '');
     const requested = normalizedPostcode(request);
     return postcode === requested ||
       (postcodeKind(request) === 'outcode' &&
         postcode.replace(/[0-9][A-Z]{2}$/, '') === requested);
   }
 
-  return [property.region, property.nearest_station]
+  return [property.area, property.region, property.nearest_station]
     .some(value => value && normalizePlace(value) === target);
 }
 

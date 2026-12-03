@@ -185,32 +185,16 @@ function mockQueries(responses = {}) {
           call.filters.push(["eq", ...args]);
           return query;
         },
-        neq(...args) {
-          call.filters.push(["neq", ...args]);
-          return query;
-        },
         in(...args) {
           call.filters.push(["in", ...args]);
-          return query;
-        },
-        lte(...args) {
-          call.filters.push(["lte", ...args]);
-          return query;
-        },
-        or(...args) {
-          call.filters.push(["or", ...args]);
-          return query;
-        },
-        gte(...args) {
-          call.filters.push(["gte", ...args]);
           return query;
         },
         order(...args) {
           call.orders.push(args);
           return query;
         },
-        limit(value) {
-          call.limit = value;
+        range(start, end) {
+          call.range = [start, end];
           return query;
         },
         maybeSingle() {
@@ -230,94 +214,69 @@ function mockQueries(responses = {}) {
     calls,
     api: load("lib/queries.ts", {
       "./supabase": { supabase },
-      "./photo-url": media,
+      "./server/catalog-client": { createCatalogClient: () => supabase },
+      "./catalog-photo": load("lib/catalog-photo.ts"),
+      "./catalog-search": load("lib/catalog-search.ts"),
       "./preview-catalog": preview,
     }),
   };
 }
-test("all public property reads use the safe view, explicit fields and available status", async () => {
-  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://project.supabase.co";
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "test-only";
+const approvedPhoto = "01010101-0101-0101-0101-010101010101";
+function liveProperty(overrides = {}) {
+  return {
+    id: "a", kind: "flat", type: "Flat", bedrooms: 2, price: 250, price_frequency: "week",
+    price_couple: 300, capacity: 2, region: "West", state: "immediate", available_from: "2026-11-18",
+    bills_included: true, no_documents: true, photos: [approvedPhoto], ...overrides,
+  };
+}
+test("website separates approved inventory from search options and selects explicit fields", async () => {
   const { calls, api } = mockQueries();
   await api.getFeaturedProperties();
   await api.getNewProperties();
   await api.getProperties();
   await api.getPropertyById("x");
-  await api.getAvailableTypes();
-  await api.getAvailableRegions();
-  await api.getSimilarProperties({
-    id: "x",
-    type: "Flat",
-    region: "West",
-    price: 300,
-  });
-  assert.equal(calls.length, 7);
+  await api.getAvailableSearchOptions();
+  await api.getSimilarProperties({ id: "x", type: "Flat", region: "West", price: 300 });
+  assert.equal(calls.length, 6);
+  assert.equal(calls.filter(call => call.table === "website_live_catalog").length, 5);
+  const options = calls.find(call => call.table === "search_inventory_public");
+  assert.deepEqual(options.filters[0].slice(0, 2), ["in", "state"]);
+  assert.deepEqual(Array.from(options.filters[0][2]), ["immediate", "dated"]);
   for (const call of calls) {
-    assert.equal(call.table, "properties_public");
-    assert.ok(
-      call.filters.some(
-        (f) =>
-          JSON.stringify(f) === JSON.stringify(["eq", "status", "available"]),
-      ),
-    );
     assert.ok(!call.columns.includes("*"));
-    for (const forbidden of [
-      "address",
-      "latitude",
-      "longitude",
-      "landlord",
-      "commission",
-      "internal_notes",
-    ])
+    for (const forbidden of ["address", "unit", "latitude", "longitude", "landlord", "commission", "internal_notes"])
       assert.ok(!call.columns.split(",").includes(forbidden));
   }
 });
-test("catalogue filters normalize weekly/monthly prices and enforce verified conditions", async () => {
-  const { calls, api } = mockQueries();
-  await api.getProperties({
-    maxPrice: 1200,
-    priceFrequency: "month",
-    region: "West",
-    type: "Flat",
-    occupancy: "couple",
-    availableFrom: "2026-12-01",
-    minBedrooms: 2,
-    billsIncluded: true,
-    noDocumentation: true,
+test("catalogue filters apply exact housing type, occupancy pricing, dates, bills and documents", async () => {
+  const { api } = mockQueries({
+    website_live_catalog: { error: null, data: [
+      liveProperty(), liveProperty({ id: "b", price_couple: 270, no_documents: false }),
+      liveProperty({ id: "c", price_couple: 260, capacity: 1 }),
+      liveProperty({ id: "d", price_couple: 270, available_from: "2027-01-01" }),
+      liveProperty({ id: "e", price_couple: 275 }), liveProperty({ id: "f", price_couple: 210 }),
+    ] },
   });
-  const orClauses = calls[0].filters.filter(f => f[0] === "or").map(f => f[1]);
-  assert.ok(orClauses.some(x => x.includes("price_frequency.eq.week") && x.includes("price.lte.276.923077")));
-  assert.ok(orClauses.some(x => x.includes("price_frequency.eq.month") && x.includes("price.lte.1200")));
-  assert.ok(calls[0].filters.some(f => f[0] === "gte" && f[1] === "bedrooms" && f[2] === 2));
-  assert.ok(calls[0].filters.some(f => f[0] === "eq" && f[1] === "bills_included" && f[2] === true));
-  assert.ok(orClauses.some(x => x.includes("move_in_conditions.ilike.%sem burocracia%")));
-  await api.getProperties({ maxPrice: NaN });
-  assert.ok(!calls[1].filters.some(f => f[0] === "or" && f[1].includes("price.lte")));
+  const options = { housingQuery: "casa ou flat de dois quartos", type: "bedrooms-2", people: 2,
+    minPrice: 1100, maxPrice: 1200, priceFrequency: "month", region: "West", billsIncluded: true,
+    noDocumentation: true, availableFrom: "2026-12-01", sort: "highest" };
+  const result = await api.getProperties(options);
+  assert.deepEqual(Array.from(result, row => [row.id, row.price]), [["e", 275]]);
+  assert.equal((await api.getProperties({ ...options, housingQuery: "<invalid>" })).length, 0);
 });
-test("property photos stay sorted, reject foreign media and belong only to fetched ids", async () => {
-  const { calls, api } = mockQueries({
-    properties_public: { data: [{ id: "a", type: "Flat" }], error: null },
-    property_photos: {
-      data: [
-        {
-          property_id: "a",
-          url: "https://project.supabase.co/storage/v1/object/public/property-images/properties/a/1.jpg",
-          sort_order: 0,
-        },
-        { property_id: "a", url: "https://evil.com/photo.jpg", sort_order: 1 },
-      ],
-      error: null,
-    },
-  });
+test("approved photo IDs stay in order and a listing without valid photos is excluded", async () => {
+  const nextPhoto = "02020202-0202-0202-0202-020202020202";
+  const { api } = mockQueries({ website_live_catalog: { error: null, data: [
+    liveProperty({ photos: [nextPhoto, "https://example.com/photo.jpg", approvedPhoto] }),
+    liveProperty({ id: "b", photos: [] }),
+  ] } });
   const result = await api.getProperties();
-  assert.equal(result[0].photos.length, 1);
-  assert.equal(calls[1].table, "property_photos");
-  assert.equal(calls[1].orders[0][0], "sort_order");
-  assert.equal(calls[1].filters[0][1], "property_id");
+  assert.equal(result.length, 1);
+  assert.deepEqual(Array.from(result[0].photos), [nextPhoto, approvedPhoto].map(id => "/api/catalogo/fotos/" + id));
 });
 test("catalogue outage is not silently reported as zero available properties", async () => {
   const { api } = mockQueries({
-    properties_public: { data: null, error: { message: "test outage" } },
+    website_live_catalog: { data: null, error: { message: "test outage" } },
   });
   await assert.rejects(api.getProperties(), /indisponível/);
   await assert.rejects(api.getPropertyById("x"), /indisponível/);

@@ -1,3 +1,4 @@
+import FullSearchLink from "@/components/FullSearchLink";
 import ArrowIcon from "@/components/ArrowIcon";
 import { getTranslator } from "@/lib/i18n-server";
 import Link from "next/link";
@@ -129,6 +130,7 @@ export default async function HomePage() {
           ) : (
             <PropertyGrid properties={available} />
           )}
+          <div className="mt-6"><FullSearchLink /></div>
         </section>
         <section id="como-funciona" className="mb-20 scroll-mt-28">
           <p className="text-xs font-semibold uppercase tracking-widest text-route-gold">

@@ -43,6 +43,10 @@ export interface PropertyPhoto {
 
 export interface PropertyFilters {
   near?: string;
+  housingQuery?: string;
+  minPrice?: number;
+  people?: number;
+  sort?: "lowest" | "highest";
   type?: string;
   occupancy?: string;
   region?: string;
@@ -56,4 +60,11 @@ export interface PropertyFilters {
 
 export interface PropertyWithPhotos extends PropertyPublic {
   photos: string[];
+  area?: string | null;
+  search_postcode?: string | null;
+  capacity?: number | null;
+  station_walk?: string | null;
+  market_walk?: string | null;
+  bus_walk?: string | null;
+  gym_walk?: string | null;
 }

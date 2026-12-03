@@ -9,7 +9,8 @@ export function formatPrice(
   const value = new Intl.NumberFormat("en-GB", {
     style: "currency",
     currency: "GBP",
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(price);
   return frequency
     ? `${value}/${t(frequency === "week" ? "semana" : "mês")}`
@@ -27,7 +28,7 @@ export function whatsappLink(
   const message = t(
     "Olá, vi o imóvel {reference} no site e gostaria de saber se ainda está disponível.",
   ).replace("{reference}", () => reference);
-  const actualMessage = process.env.NEXT_PUBLIC_PREVIEW_VISUAL_MODE === "1"
+  const actualMessage = (process.env.NEXT_PUBLIC_PREVIEW_VISUAL_MODE === "1" || process.env.NEXT_PUBLIC_CATALOG_REVIEW === "1")
     ? "[TESTE DA PRÉVIA — NÃO É UMA SOLICITAÇÃO DE RESERVA]\n" + message
     : message;
   return `https://wa.me/${number}?text=${encodeURIComponent(actualMessage)}`;

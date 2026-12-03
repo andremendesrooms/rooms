@@ -1,4 +1,5 @@
 import { getTranslator } from "@/lib/i18n-server";
+import { catalogTypeLabels } from "@/lib/catalog-search";
 const OCCUPANCY_LABELS: Record<string, string> = {
   single: "Single",
   couple: "Casal",
@@ -15,6 +16,10 @@ export default async function FilterBar({
   current: {
     type?: string;
     occupancy?: string;
+    people?: string;
+    housingQuery?: string;
+    minPrice?: string;
+    sort?: string;
     region?: string;
     maxPrice?: string;
     priceFrequency?: string;
@@ -53,7 +58,7 @@ export default async function FilterBar({
         <option value="">{t("Todos os tipos")}</option>
         {types.map((type) => (
           <option key={type} value={type}>
-            {type}
+            {t(catalogTypeLabels[type] ?? type)}
           </option>
         ))}
       </select>
@@ -86,6 +91,26 @@ export default async function FilterBar({
         ))}
       </select>
 
+      <input type="search" name="housingQuery" maxLength={80}
+        aria-label={t("Escreva aqui o que você procura")}
+        placeholder={t("Ex.: casa ou flat de 3 quartos")}
+        defaultValue={current.housingQuery ?? ""} className="field" />
+      <select name="people" aria-label={t("Número de pessoas")}
+        defaultValue={current.people ?? ""} className="field">
+        <option value="">{t("Qualquer número de pessoas")}</option>
+        {Array.from({ length: 8 }, (_, index) => index + 1).map(count => (
+          <option key={count} value={count}>{count} {t(count === 1 ? "pessoa" : "pessoas")}</option>
+        ))}
+      </select>
+      <select name="sort" aria-label={t("Ordenar por")} defaultValue={current.sort ?? ""} className="field">
+        <option value="">{t("Disponibilidade")}</option>
+        <option value="lowest">{t("Menor preço")}</option>
+        <option value="highest">{t("Maior preço")}</option>
+      </select>
+      <input type="number" name="minPrice" min={0} step="0.01"
+        aria-label={t("Preço mínimo (£)")} placeholder={t("Preço mínimo (£)")}
+        defaultValue={current.minPrice ?? ""} className="field" />
+
       <label className="sr-only" htmlFor="maxPrice">
         {t("Preço máximo (£)")}
       </label>
@@ -97,6 +122,7 @@ export default async function FilterBar({
         aria-label={t("Preço máximo (£)")}
         defaultValue={current.maxPrice ?? ""}
         min={0}
+        step="0.01"
         className="field"
       />
 
@@ -132,6 +158,7 @@ export default async function FilterBar({
         <input type="checkbox" name="noDocumentation" value="1" defaultChecked={current.noDocumentation === "1"} className="h-4 w-4 accent-orange-600" />
         {t("Sem burocracia")}
       </label>
+      <a className="self-center text-sm underline" href="/imoveis">{t("Limpar filtros")}</a>
       <button
         type="submit"
         className="col-span-2 rounded-lg bg-ink px-4 py-2 font-medium text-paper transition hover:bg-ink/90 sm:col-span-1"

@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 
 export default function TrackPageView({ propertyId }: { propertyId: string }) {
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_CATALOG_REVIEW === "1") return;
     const params = new URLSearchParams(window.location.search);
     void supabase.from('analytics_events').insert({
       event_type: 'property_view',

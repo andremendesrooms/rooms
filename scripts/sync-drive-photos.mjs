@@ -11,7 +11,7 @@
  * Opcional:
  *   MAX_FILES_PER_RUN (1..30; padrão 10)
  */
-import { createSign, createHash } from 'node:crypto';
+import { createSign } from 'node:crypto';
 
 const keys = [
   'GOOGLE_DRIVE_SA_CLIENT_EMAIL',
@@ -26,7 +26,7 @@ if (missing.length) {
 }
 const BASE = process.env.SUPABASE_URL.replace(/\/$/, '');
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const BUCKET = 'property-images';
+const BUCKET = 'website-property-images';
 const MAX = Math.max(1, Math.min(30, Number(process.env.MAX_FILES_PER_RUN || '10') || 10));
 const types = new Map([
   ['image/jpeg', 'jpg'],
@@ -85,7 +85,12 @@ async function supabase(path, init = {}) {
 function restPath(table, params) {
   return '/rest/v1/' + table + '?' + new URLSearchParams(params);
 }
-function normalized(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function identityText(value) {
+  return String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+function postcode(value) {
+  return identityText(value).replace(/\s/g, '');
+}
 
 async function downloadDrive(accessToken, file) {
   const url = 'https://www.googleapis.com/drive/v3/files/' +
@@ -108,42 +113,30 @@ async function downloadDrive(accessToken, file) {
 }
 
 async function safeDestination(folder) {
-  if (folder.match_status !== 'exact' || !folder.linked_property_id || !folder.unit_label) return null;
+  if (folder.match_status !== 'exact' || !folder.linked_property_id ||
+      !identityText(folder.unit_label) || !identityText(folder.verified_address) ||
+      !identityText(folder.landlord_name) || !postcode(folder.postcode)) return null;
   const properties = await supabase(restPath('properties', {
-    select: 'id,postcode,unit_label,status,hidden,validation_status',
+    select: 'id,postcode,address,unit_label,landlords(name)',
     id: 'eq.' + folder.linked_property_id,
     limit: '1',
   }));
   const p = properties?.[0];
-  if (!p || p.status !== 'inactive' || p.hidden !== true ||
-      p.validation_status !== 'incomplete' ||
-      normalized(p.postcode) !== normalized(folder.postcode) ||
-      normalized(p.unit_label) !== normalized(folder.unit_label)) return null;
+  if (!p || !/^[a-z0-9_-]+$/i.test(p.id) ||
+      postcode(p.postcode) !== postcode(folder.postcode) ||
+      identityText(p.unit_label) !== identityText(folder.unit_label) ||
+      identityText(p.address) !== identityText(folder.verified_address) ||
+      identityText(p.landlords?.name) !== identityText(folder.landlord_name)) return null;
   return p;
-}
-
-async function countPhotos(propertyId) {
-  const existing = await supabase(restPath('property_photos', {
-    select: 'sort_order',
-    property_id: 'eq.' + propertyId,
-    order: 'sort_order.desc',
-    limit: '1',
-  }));
-  return existing?.length ? Number(existing[0].sort_order) + 1 : 0;
 }
 
 async function transferOne(accessToken, folder, property, file) {
   const bytes = await downloadDrive(accessToken, file);
   const suffix = types.get(file.mime_type);
-  const hash = createHash('sha256').update(file.drive_file_id).digest('hex');
-  const uuid = [
-    hash.slice(0, 8),
-    hash.slice(8, 12),
-    '4' + hash.slice(13, 16),
-    'a' + hash.slice(17, 20),
-    hash.slice(20, 32),
-  ].join('-');
-  const storagePath = 'properties/' + property.id + '/' + uuid + '.' + suffix;
+  if (!/^[0-9a-f-]{36}$/i.test(file.website_photo_id)) {
+    throw new Error('Identificador de mídia inválido.');
+  }
+  const storagePath = 'properties/' + property.id + '/' + file.website_photo_id + '.' + suffix;
   const objectUrl = BASE + '/storage/v1/object/' + BUCKET + '/' + storagePath;
   const upload = await fetch(objectUrl, {
     method: 'POST',
@@ -160,19 +153,6 @@ async function transferOne(accessToken, folder, property, file) {
   if (!upload.ok && upload.status !== 409) {
     throw new Error('Storage HTTP ' + upload.status + ': ' + (await upload.text()).slice(0, 300));
   }
-  const publicUrl = BASE + '/storage/v1/object/public/' + BUCKET + '/' + storagePath;
-  await supabase('/rest/v1/property_photos?on_conflict=property_id,url', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      prefer: 'resolution=ignore-duplicates',
-    },
-    body: JSON.stringify({
-      property_id: property.id,
-      url: publicUrl,
-      sort_order: await countPhotos(property.id),
-    }),
-  });
   await supabase(restPath('drive_media_files', {
     drive_file_id: 'eq.' + file.drive_file_id,
     folder_id: 'eq.' + folder.folder_id,
@@ -187,7 +167,7 @@ async function transferOne(accessToken, folder, property, file) {
 async function main() {
   const accessToken = await token();
   const folders = await supabase(restPath('drive_media_folders', {
-    select: 'folder_id,postcode,unit_label,match_status,linked_property_id',
+    select: 'folder_id,postcode,unit_label,landlord_name,verified_address,match_status,linked_property_id',
     match_status: 'eq.exact',
     linked_property_id: 'not.is.null',
   }));
@@ -197,11 +177,11 @@ async function main() {
     if (uploaded >= MAX) break;
     const property = await safeDestination(folder);
     if (!property) {
-      console.warn('[sync] Destino não aprovado para upload:', folder.folder_id);
+      console.warn('[sync] Pasta sem identidade completa verificada.');
       continue;
     }
     const files = await supabase(restPath('drive_media_files', {
-      select: 'drive_file_id,mime_type,original_filename',
+      select: 'drive_file_id,mime_type,original_filename,website_photo_id',
       folder_id: 'eq.' + folder.folder_id,
       transfer_status: 'eq.pending',
       order: 'original_filename.asc',
@@ -211,10 +191,10 @@ async function main() {
       try {
         await transferOne(accessToken, folder, property, file);
         uploaded++;
-        console.log('[sync] Foto transferida para rascunho:', property.id);
+        console.log('[sync] Foto transferida para revisão privada.');
       } catch (e) {
         failures++;
-        console.error('[sync] Falha, item continua pendente:', file.drive_file_id, e.message);
+        console.error('[sync] Falha de transferência. O item continua pendente.');
       }
     }
   }

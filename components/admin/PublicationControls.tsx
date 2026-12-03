@@ -60,7 +60,7 @@ export default function PublicationControls({
       // RLS and database audit/price triggers remain mandatory; no elevated key is used.
       const { data, error: writeError } = await adminSupabase
         .from("properties")
-        .update(patch)
+        .update({ ...patch, website_approved: action === "publish" })
         .eq("id", record.id)
         .eq("updated_at", record.updated_at)
         .eq("status", record.status)

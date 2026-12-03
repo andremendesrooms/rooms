@@ -1,3 +1,4 @@
+import { catalogTypeLabels } from "@/lib/catalog-search";
 import { getTranslator } from "@/lib/i18n-server";
 const OCCUPANCY_LABELS: Record<string, string> = {
   single: "Single",
@@ -44,7 +45,7 @@ export default async function QuickSearchForm({
         <option value="">{t("Tipo")}</option>
         {types.map((type) => (
           <option key={type} value={type}>
-            {type}
+            {t(catalogTypeLabels[type] ?? type)}
           </option>
         ))}
       </select>

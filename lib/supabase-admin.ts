@@ -8,9 +8,10 @@ import { createClient } from '@supabase/supabase-js';
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-export const adminConfigured = Boolean(url && publishableKey);
+const accessDisabled = process.env.NEXT_PUBLIC_CATALOG_READONLY === "1";
+export const adminConfigured = !accessDisabled && Boolean(url && publishableKey);
 
-export const adminSupabase = createClient(url || 'https://configuration-missing.invalid', publishableKey || 'configuration-missing', {
+export const adminSupabase = createClient((adminConfigured && url) || 'https://configuration-missing.invalid', (adminConfigured && publishableKey) || 'configuration-missing', {
   auth: {
     persistSession: true,
     autoRefreshToken: true,

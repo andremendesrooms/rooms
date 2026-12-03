@@ -1,3 +1,5 @@
+import FullSearchLink from "@/components/FullSearchLink";
+import { parseHousing } from "@/lib/catalog-search";
 import { getTranslator } from "@/lib/i18n-server";
 
 import FilterBar from "@/components/FilterBar";
@@ -19,6 +21,10 @@ interface PageProps {
   searchParams: Promise<{
     type?: string;
     occupancy?: string;
+    people?: string;
+    housingQuery?: string;
+    minPrice?: string;
+    sort?: string;
     region?: string;
     near?: string;
     maxPrice?: string;
@@ -37,13 +43,15 @@ export default async function ImoveisPage({ searchParams }: PageProps) {
     ? params.near.trim() : "";
   const filters = parsePropertyFilters(params);
 
+  const filterError = !parseHousing(filters.housingQuery)
+    ? "Digite quarto, casa, flat ou uma quantidade de 1 a 5 quartos."
+    : filters.minPrice != null && filters.maxPrice != null && filters.minPrice > filters.maxPrice
+      ? "O preço mínimo precisa ser menor ou igual ao máximo."
+      : "";
   let unavailable = false;
   const [options, properties] = await Promise.all([
     getAvailableSearchOptions(),
-    // Consultar um conjunto maior quando a pessoa pede proximidade. A busca
-    // continua limitada à VIEW pública, sem acesso às tabelas administrativas.
-    // A região exata não pode eliminar imóveis dos bairros vizinhos.
-    getProperties(near ? { ...filters, region: undefined } : filters, near ? 200 : 48),
+    getProperties(filters, Number.MAX_SAFE_INTEGER),
   ]).catch(() => {
     unavailable = true;
     return [
@@ -57,7 +65,7 @@ export default async function ImoveisPage({ searchParams }: PageProps) {
     kind: "empty", entries: [], radiusKm: null, located: 0,
   };
 
-  if (!unavailable && near) {
+  if (!unavailable && !filterError && near && properties.length) {
     const location = await resolveLondonLocation(near);
     const coordinates = location
       ? await resolvePropertyPostcodes(properties.map(p => p.postcode))
@@ -74,7 +82,9 @@ export default async function ImoveisPage({ searchParams }: PageProps) {
       </h1>
       <FilterBar types={types} regions={regions} current={params} />
 
-      {near && !unavailable && (
+      <div className="mb-6"><FullSearchLink /></div>
+      {filterError && <p className="mb-4 text-red-800" role="alert">{t(filterError)}</p>}
+      {near && !unavailable && !filterError && (
         <section className="mb-6 rounded-2xl border border-orange-200 bg-orange-50 p-4"
           aria-live="polite">
           <h2 className="text-lg font-semibold text-ink">
@@ -105,7 +115,7 @@ export default async function ImoveisPage({ searchParams }: PageProps) {
         </section>
       )}
 
-      {unavailable ? (
+      {filterError ? null : unavailable ? (
         <p role="status">
           {t(
             "Catálogo temporariamente indisponível. Você pode enviar suas preferências pelo WhatsApp.",
@@ -117,8 +127,8 @@ export default async function ImoveisPage({ searchParams }: PageProps) {
         <PropertyGrid properties={properties} />
       )}
 
-      {!unavailable && (
-        <TrackSearch filters={{ ...filters, region: near ? undefined : filters.region, near: near || undefined }}
+      {!unavailable && !filterError && (
+        <TrackSearch filters={{ ...filters, near: near || undefined }}
           resultCount={near ? result.entries.length : properties.length} />
       )}
     </div>

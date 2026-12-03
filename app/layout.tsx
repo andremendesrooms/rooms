@@ -1,4 +1,6 @@
-import { getLanguage } from "@/lib/i18n-server";
+import Script from "next/script";
+import { headers } from "next/headers";
+import { getLanguage, getTranslator } from "@/lib/i18n-server";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import type { Metadata, Viewport } from "next";
 import { Inter, Instrument_Serif, IBM_Plex_Mono } from "next/font/google";
@@ -19,8 +21,7 @@ const mono = IBM_Plex_Mono({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = (await import("@/lib/i18n-server")).getTranslator;
-  const translate = await t();
+  const translate = await getTranslator();
   return {
     title: `André Mendes Rooms — ${translate("Imóveis em Londres")}`,
     icons: { icon: "/brand/andre-mendes-icon.svg" },
@@ -41,16 +42,41 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const translate = await getTranslator();
+  const isAdmin = (await headers()).get("x-rooms-admin") === "true";
+  const isReview = process.env.CATALOG_REVIEW_WITHOUT_MEDIA === "1";
+  const analyticsEnabled = !isAdmin && !isReview &&
+    process.env.ENABLE_WEBSITE_GTM === "1" && process.env.CONTEXT !== "deploy-preview";
   return (
     <html lang={(await getLanguage()) === "pt" ? "pt-BR" : await getLanguage()}>
       <body
         className={`${sans.variable} ${display.variable} ${mono.variable} bg-paper font-sans text-ink`}
       >
+        {analyticsEnabled && (
+          <Script id="website-gtm" strategy="afterInteractive">{`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){ window.dataLayer.push(arguments); }
+            gtag('consent', 'default', {
+              analytics_storage: 'denied', ad_storage: 'denied',
+              ad_user_data: 'denied', ad_personalization: 'denied'
+            });
+            window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+            var tag = document.createElement('script');
+            tag.async = true;
+            tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-5QZ9FT6Z';
+            document.head.appendChild(tag);
+          `}</Script>
+        )}
         <LanguageProvider language={await getLanguage()}>
           <Header />
           {process.env.NEXT_PUBLIC_PREVIEW_VISUAL_MODE === "1" && (
             <aside role="status" className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm font-semibold text-amber-950">
               PRÉVIA DE TESTE — Amostra de 23 registros extraídos do catálogo de 18/11/2026. Preços e disponibilidade não confirmados. Sem fotos e sem reservas. Não é o site oficial.
+            </aside>
+          )}
+          {isReview && (
+            <aside role="status" className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm font-semibold text-amber-950">
+              {translate("Homologação da vitrine. A exibição de fotografias está pendente de validação.")}
             </aside>
           )}
           <main>{children}</main>
