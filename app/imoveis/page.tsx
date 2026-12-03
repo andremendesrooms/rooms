@@ -1,3 +1,4 @@
+import { groupSharedRooms } from "@/lib/shared-rooms";
 import PropertyComparison from "@/components/PropertyComparison";
 import SearchSort from "@/components/SearchSort";
 import FullSearchLink from "@/components/FullSearchLink";
@@ -22,6 +23,7 @@ export const dynamic = "force-dynamic";
 interface PageProps {
   searchParams: Promise<{
     type?: string;
+    sharedRooms?: string;
     occupancy?: string;
     people?: string;
     housingQuery?: string;
@@ -63,21 +65,26 @@ export default async function ImoveisPage({ searchParams }: PageProps) {
   });
   const { types, regions } = options;
 
+  const groups = filters.sharedRooms ? groupSharedRooms(properties, filters.sharedRooms) : [];
+  const locationCandidates = filters.sharedRooms ? groups.map(group => group.rooms[0]) : properties;
+
   let result: AreaSearchResult = {
     kind: "empty", entries: [], radiusKm: null, located: 0,
   };
 
-  if (!unavailable && !filterError && near && properties.length) {
+  if (!unavailable && !filterError && near && locationCandidates.length) {
     const location = await resolveLondonLocation(near);
     const coordinates = location
-      ? await resolvePropertyPostcodes(properties.map(p => p.postcode))
+      ? await resolvePropertyPostcodes(locationCandidates.map(p => p.postcode))
       : new Map();
     result = selectAreaAlternatives(
-      properties, near, location?.point ?? null, coordinates, 12,
+      locationCandidates, near, location?.point ?? null, coordinates, 12,
     );
   }
 
-  const resultCount = near ? result.entries.length : properties.length;
+  const groupsByRoom = new Map(groups.map(group => [group.rooms[0].id, group]));
+  const visibleGroups = near ? result.entries.map(entry => groupsByRoom.get(entry.property.id)!) : groups;
+  const resultCount = filters.sharedRooms ? visibleGroups.length : near ? result.entries.length : properties.length;
 
   return (
     <div className="bg-[#f2f7f4]">
@@ -98,11 +105,14 @@ export default async function ImoveisPage({ searchParams }: PageProps) {
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 id="property-results" className="text-2xl font-bold tracking-tight text-emerald-950 sm:text-3xl">
-                  {t("Imóveis encontrados")}
+                  {t(filters.sharedRooms ? "Casas com quartos disponíveis" : "Imóveis encontrados")}
                 </h2>
                 {!unavailable && !filterError && (
                   <p role="status" className="mt-1 text-sm text-emerald-950/85">
-                    {t(resultCount === 1 ? "{count} imóvel encontrado" : "{count} imóveis encontrados").replace("{count}", String(resultCount))}
+                    {t(filters.sharedRooms
+                      ? resultCount === 1 ? "{count} casa encontrada" : "{count} casas encontradas"
+                      : resultCount === 1 ? "{count} imóvel encontrado" : "{count} imóveis encontrados")
+                      .replace("{count}", String(resultCount))}
                   </p>
                 )}
               </div>
@@ -146,6 +156,23 @@ export default async function ImoveisPage({ searchParams }: PageProps) {
                     "Catálogo temporariamente indisponível. Você pode enviar suas preferências pelo WhatsApp.",
                   )}
                 </p>
+              ) : filters.sharedRooms ? (
+                visibleGroups.length ? (
+                  <div className="grid gap-5">
+                    {visibleGroups.map(({ rooms, availableFrom }) => (
+                      <section key={rooms[0].id} className="rounded-2xl border border-emerald-900/15 bg-white p-4 sm:p-5">
+                        <h3 className="text-xl font-bold text-emerald-950">
+                          {t(filters.sharedRooms === 2 ? "2 quartos na mesma casa" : "3 quartos na mesma casa")}
+                          {rooms[0].area ? ` · ${rooms[0].area}` : ""}
+                        </h3>
+                        <p className="mb-4 mt-1 text-sm text-slate-soft">
+                          {t("Entrada para todos a partir de {date}").replace("{date}", availableFrom.split("-").reverse().join("/"))}
+                        </p>
+                        <PropertyGrid properties={rooms} />
+                      </section>
+                    ))}
+                  </div>
+                ) : <p role="status">{t("Nenhuma casa tem essa quantidade de quartos disponíveis para os filtros escolhidos.")}</p>
               ) : (
                 <PropertyComparison key={JSON.stringify(filters) + near} listings={
                   (near ? result.entries.map(entry => entry.property) : properties).map(({

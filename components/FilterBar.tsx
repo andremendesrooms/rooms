@@ -15,6 +15,7 @@ export default async function FilterBar({
   regions: string[];
   current: {
     type?: string;
+    sharedRooms?: string;
     occupancy?: string;
     people?: string;
     housingQuery?: string;
@@ -51,6 +52,17 @@ export default async function FilterBar({
         />
         <span className="mt-1 block text-xs font-normal text-slate-soft">
           {t("Proximidade geográfica; compare o tempo de transporte público no Google Maps.")}
+        </span>
+      </label>
+      <label className="text-sm font-semibold">
+        {t("Quartos na mesma casa")}
+        <select name="sharedRooms" defaultValue={current.sharedRooms ?? ""} className="field">
+          <option value="">{t("Qualquer imóvel")}</option>
+          <option value="2">{t("2 quartos na mesma casa")}</option>
+          <option value="3">{t("3 quartos na mesma casa")}</option>
+        </select>
+        <span className="mt-1 block text-xs font-normal text-slate-soft">
+          {t("O preço e a ocupação dos filtros valem por quarto.")}
         </span>
       </label>
       <label className="text-sm font-semibold">{t("Região")}

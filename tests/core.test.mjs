@@ -250,6 +250,21 @@ function liveProperty(overrides = {}) {
     bills_included: true, no_documents: true, photos: [approvedPhoto], ...overrides,
   };
 }
+test("shared-room search requires distinct eligible rooms and uses the latest move-in date", () => {
+  const { groupSharedRooms } = load("lib/shared-rooms.ts");
+  const first = liveProperty({ id: "room-a", shared_home_key: "confirmed", status: "available" });
+  const second = { ...first, id: "room-b", available_from: "2026-12-15" };
+  const third = { ...first, id: "room-c", available_from: "2027-01-01" };
+  const other = { ...first, id: "another-home", shared_home_key: "other" };
+  const unavailable = { ...third, status: "reserved" };
+  assert.equal(groupSharedRooms([first, first, second, other, unavailable], 3).length, 0);
+  const [pair] = groupSharedRooms([first, first, second, other], 2);
+  assert.deepEqual(Array.from(pair.rooms, room => room.id), ["room-a", "room-b"]);
+  assert.equal(pair.availableFrom, "2026-12-15");
+  assert.equal(groupSharedRooms([first, second, third], 3)[0].availableFrom, "2027-01-01");
+  assert.equal(groupSharedRooms([first, { ...second, photos: [] }], 2).length, 0);
+});
+
 test("website separates approved inventory from search options and selects explicit fields", async () => {
   const { calls, api } = mockQueries();
   await api.getFeaturedProperties();

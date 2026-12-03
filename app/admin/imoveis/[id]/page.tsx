@@ -9,6 +9,7 @@ import PropertyPhotosEditor from '@/components/admin/PropertyPhotosEditor';
 
 type Draft = {
   id: string; title: string | null; type: string; postcode: string | null;
+  shared_home_id: string | null;
   address: string | null; unit_label: string | null; region: string | null;
   price: number | null; price_frequency: 'week' | 'month' | null;
   bedrooms: number | null; occupancy: 'single' | 'couple' | 'family' | null;
@@ -20,7 +21,7 @@ type Draft = {
 const types = ['Single Room', 'Double Room', 'En-suite', 'Studio', 'Flat', 'House'];
 const blankForm = {
   title: '', type: '', postcode: '', unit_label: '', address: '',
-  region: '', price: '', price_frequency: 'week', bedrooms: '',
+  shared_home_id: '', region: '', price: '', price_frequency: 'week', bedrooms: '',
   occupancy: '', available_from: '', description: '',
 };
 type Form = typeof blankForm;
@@ -32,6 +33,7 @@ function asForm(d: Draft): Form {
   return {
     title: d.title ?? '', type: d.type, postcode: d.postcode ?? '',
     unit_label: d.unit_label ?? '', address: d.address ?? '',
+    shared_home_id: d.shared_home_id ?? '',
     region: d.region ?? '', price: d.price == null ? '' : String(d.price),
     price_frequency: d.price_frequency ?? 'week',
     bedrooms: d.bedrooms == null ? '' : String(d.bedrooms),
@@ -70,7 +72,7 @@ export default function EditarImovelPage() {
         }
         const { data, error: queryError } = await adminSupabase
           .from('properties')
-          .select('id,title,type,postcode,address,unit_label,region,price,price_frequency,bedrooms,occupancy,available_from,description,status,hidden,validation_status,pending_price,updated_at')
+          .select('id,title,type,postcode,address,unit_label,shared_home_id,region,price,price_frequency,bedrooms,occupancy,available_from,description,status,hidden,validation_status,pending_price,updated_at')
           .eq('id', id).maybeSingle();
 
         if (!alive) return;
@@ -112,6 +114,12 @@ export default function EditarImovelPage() {
     const postcode = form.postcode.trim().toUpperCase();
     if (!form.type || (!postcode && !form.address.trim())) {
       setError('Informe o tipo do imóvel e um postcode ou endereço.');
+      return;
+    }
+    const sharedHome = form.shared_home_id.trim();
+    if (sharedHome && (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sharedHome) ||
+        !postcode || !form.address.trim() || !form.unit_label.trim())) {
+      setError('Para vincular quartos, informe um código de casa válido, o endereço completo, o postcode e a identificação do quarto.');
       return;
     }
     const priceValue = form.price.trim() ? Number(form.price) : null;
@@ -157,6 +165,7 @@ export default function EditarImovelPage() {
           postcode: postcode || null,
           address: form.address.trim() || null,
           unit_label: form.unit_label.trim() || null,
+          shared_home_id: sharedHome || null,
           region: form.region.trim() || null,
           price: priceValue,
           price_frequency: priceValue === null ? null : form.price_frequency,
@@ -170,7 +179,7 @@ export default function EditarImovelPage() {
         .eq('hidden', draft.hidden)
         .eq('validation_status', draft.validation_status)
         .eq('updated_at', draft.updated_at)
-        .select('id,title,type,postcode,address,unit_label,region,price,price_frequency,bedrooms,occupancy,available_from,description,status,hidden,validation_status,pending_price,updated_at')
+        .select('id,title,type,postcode,address,unit_label,shared_home_id,region,price,price_frequency,bedrooms,occupancy,available_from,description,status,hidden,validation_status,pending_price,updated_at')
         .maybeSingle();
 
       if (writeError) {
@@ -253,6 +262,20 @@ export default function EditarImovelPage() {
                 <label htmlFor="address" className={labelStyle}>Endereço (interno)</label>
                 <input id="address" className={inputStyle} value={form.address}
                   onChange={(e) => update('address', e.target.value)} />
+              </div>
+              <div className="md:col-span-2">
+                <label htmlFor="shared-home" className={labelStyle}>Código interno da casa compartilhada</label>
+                <input id="shared-home" className={inputStyle} value={form.shared_home_id}
+                  onChange={e => update('shared_home_id', e.target.value)} />
+                <p className="mt-1 text-sm text-slate-soft">
+                  Use o mesmo código apenas em quartos distintos da mesma residência. Num prédio com vários flats, use um código diferente para cada flat.
+                </p>
+                {!form.shared_home_id && (
+                  <button type="button" className="mt-2 text-sm font-semibold underline"
+                    onClick={() => update('shared_home_id', crypto.randomUUID())}>
+                    Gerar código para esta casa
+                  </button>
+                )}
               </div>
               <div>
                 <label htmlFor="region" className={labelStyle}>Região</label>

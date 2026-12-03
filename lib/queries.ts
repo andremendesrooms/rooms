@@ -5,7 +5,7 @@ import { isVisualPreview, getPreviewProperties, previewProperties } from "./prev
 import { catalogTypes, filterCatalog, type LiveProperty } from "./catalog-search";
 import type { PropertyPublic, PropertyFilters, PropertyWithPhotos } from "./types";
 
-const CATALOG_COLUMNS = "id,type,subtype,title,price,price_frequency,bedrooms,bathrooms,occupancy,postcode,region,london_zone,nearest_station,available_from,minimum_stay,move_in_conditions,deposit,bills_included,furnished,garden,balcony,parking,gym,concierge,lift,description,featured,status,created_at,updated_at,kind,capacity,adults_only,accepts_children,price_couple,no_documents,state,area,search_postcode,station_walk,market_walk,bus_walk,gym_walk,photos";
+const CATALOG_COLUMNS = "id,type,subtype,title,price,price_frequency,bedrooms,bathrooms,occupancy,postcode,region,london_zone,nearest_station,available_from,minimum_stay,move_in_conditions,deposit,bills_included,furnished,garden,balcony,parking,gym,concierge,lift,description,featured,status,created_at,updated_at,kind,capacity,adults_only,accepts_children,price_couple,no_documents,state,area,search_postcode,station_walk,market_walk,bus_walk,gym_walk,photos,shared_home_key";
 const PAGE_SIZE = 500;
 
 function catalogue() {

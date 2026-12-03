@@ -10,6 +10,7 @@ export function parsePropertyFilters(
   const budget = text("maxPrice");
   const minimum = text("minPrice");
   const people = text("people");
+  const sharedRooms = text("sharedRooms");
   const sort = text("sort");
   const rooms = text("minBedrooms");
   const date = text("availableFrom");
@@ -18,6 +19,7 @@ export function parsePropertyFilters(
     !Number.isNaN(Date.parse(date)) &&
     new Date(date).toISOString().slice(0, 10) === date;
   return {
+    sharedRooms: sharedRooms === "2" ? 2 : sharedRooms === "3" ? 3 : undefined,
     housingQuery: text("housingQuery") || undefined,
     people: /^[1-8]$/.test(people) ? Number(people) : undefined,
     minPrice: minimum && Number.isFinite(Number(minimum)) && Number(minimum) >= 0

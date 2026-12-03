@@ -4,6 +4,7 @@ begin;
 
 alter table public.properties
   add column website_approved boolean not null default false,
+  add column shared_home_id uuid,
   add column website_public_id uuid not null default gen_random_uuid() unique;
 alter table public.drive_media_folders add column verified_address text;
 alter table public.drive_media_files
@@ -89,7 +90,10 @@ select
   (c.no_documents_required is true and c.documentation_required is not true) as no_documents,
   c.state, case when app_private.website_identity_text(c.source_landlord) = 'viviane' then loc.area else coalesce(loc.area, c.area) end as area,
   loc.station_walk, loc.market_walk, loc.bus_walk, loc.gym_walk,
-  media.photos
+  media.photos,
+  case when p.shared_home_id is not null and c.kind in ('quarto', 'suite')
+    then md5(jsonb_build_array(p.shared_home_id, l.id, c.postcode_key, c.address_key)::text)
+  end as shared_home_key
 from unique_live c
 join public.landlords l on app_private.website_identity_text(l.name) = app_private.website_identity_text(c.source_landlord)
 join public.properties p on p.landlord_id = l.id

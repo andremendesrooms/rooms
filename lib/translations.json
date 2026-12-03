@@ -1670,5 +1670,85 @@
     "it": "Chiudi confronto",
     "fr": "Fermer la comparaison",
     "pl": "Zamknij porównanie"
+  },
+  "Quartos na mesma casa": {
+    "pt": "Quartos na mesma casa",
+    "en": "Rooms in the same house",
+    "es": "Habitaciones en la misma casa",
+    "it": "Camere nella stessa casa",
+    "fr": "Chambres dans la même maison",
+    "pl": "Pokoje w tym samym domu"
+  },
+  "Qualquer imóvel": {
+    "pt": "Qualquer imóvel",
+    "en": "Any property",
+    "es": "Cualquier vivienda",
+    "it": "Qualsiasi immobile",
+    "fr": "Tout logement",
+    "pl": "Dowolna nieruchomość"
+  },
+  "O preço e a ocupação dos filtros valem por quarto.": {
+    "pt": "O preço e a ocupação dos filtros valem por quarto.",
+    "en": "Price and occupancy filters apply per room.",
+    "es": "Los filtros de precio y ocupación se aplican por habitación.",
+    "it": "I filtri di prezzo e occupazione si applicano a ogni camera.",
+    "fr": "Les filtres de prix et d’occupation s’appliquent par chambre.",
+    "pl": "Filtry ceny i liczby osób dotyczą każdego pokoju."
+  },
+  "Casas com quartos disponíveis": {
+    "pt": "Casas com quartos disponíveis",
+    "en": "Homes with rooms available",
+    "es": "Casas con habitaciones disponibles",
+    "it": "Case con camere disponibili",
+    "fr": "Maisons avec chambres disponibles",
+    "pl": "Domy z dostępnymi pokojami"
+  },
+  "{count} casa encontrada": {
+    "pt": "{count} casa encontrada",
+    "en": "{count} home found",
+    "es": "{count} casa encontrada",
+    "it": "{count} casa trovata",
+    "fr": "{count} maison trouvée",
+    "pl": "Znaleziono {count} dom"
+  },
+  "{count} casas encontradas": {
+    "pt": "{count} casas encontradas",
+    "en": "{count} homes found",
+    "es": "{count} casas encontradas",
+    "it": "{count} case trovate",
+    "fr": "{count} maisons trouvées",
+    "pl": "Liczba znalezionych domów: {count}"
+  },
+  "Entrada para todos a partir de {date}": {
+    "pt": "Entrada para todos a partir de {date}",
+    "en": "Move in together from {date}",
+    "es": "Entrada conjunta a partir del {date}",
+    "it": "Ingresso insieme dal {date}",
+    "fr": "Emménagement ensemble à partir du {date}",
+    "pl": "Wspólna przeprowadzka od {date}"
+  },
+  "Nenhuma casa tem essa quantidade de quartos disponíveis para os filtros escolhidos.": {
+    "pt": "Nenhuma casa tem essa quantidade de quartos disponíveis para os filtros escolhidos.",
+    "en": "No home has that many available rooms with these filters.",
+    "es": "Ninguna casa dispone de tantas habitaciones con estos filtros.",
+    "it": "Nessuna casa ha così tante camere disponibili con questi filtri.",
+    "fr": "Aucune maison ne propose autant de chambres disponibles avec ces filtres.",
+    "pl": "Żaden dom nie ma tylu wolnych pokoi przy wybranych filtrach."
+  },
+  "2 quartos na mesma casa": {
+    "pt": "2 quartos na mesma casa",
+    "en": "2 rooms in the same house",
+    "es": "2 habitaciones en la misma casa",
+    "it": "2 camere nella stessa casa",
+    "fr": "2 chambres dans la même maison",
+    "pl": "2 pokoje w tym samym domu"
+  },
+  "3 quartos na mesma casa": {
+    "pt": "3 quartos na mesma casa",
+    "en": "3 rooms in the same house",
+    "es": "3 habitaciones en la misma casa",
+    "it": "3 camere nella stessa casa",
+    "fr": "3 chambres dans la même maison",
+    "pl": "3 pokoje w tym samym domu"
   }
 }

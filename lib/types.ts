@@ -46,6 +46,7 @@ export interface PropertyFilters {
   housingQuery?: string;
   minPrice?: number;
   people?: number;
+  sharedRooms?: 2 | 3;
   sort?: "lowest" | "highest";
   type?: string;
   occupancy?: string;
@@ -60,6 +61,7 @@ export interface PropertyFilters {
 
 export interface PropertyWithPhotos extends PropertyPublic {
   photos: string[];
+  shared_home_key?: string | null;
   area?: string | null;
   search_postcode?: string | null;
   capacity?: number | null;
