@@ -1,6 +1,6 @@
 import FullSearchLink from "@/components/FullSearchLink";
 import { getTranslator } from "@/lib/i18n-server";
-import Image from "next/image";
+import PropertyGallery from "@/components/PropertyGallery";
 import Badge from "@/components/Badge";
 import PropertyGrid from "@/components/PropertyGrid";
 import TrackPageView from "@/components/TrackPageView";
@@ -64,29 +64,7 @@ export default async function PropertyPage({
     <div className="mx-auto max-w-4xl px-4 pb-28 pt-6">
       <TrackPageView propertyId={property.id} />
 
-      <div className="grid grid-cols-2 gap-2 overflow-hidden rounded-2xl sm:grid-cols-4">
-        {property.photos.length > 0 ? (
-          property.photos.map((url, i) => (
-            <div
-              key={url}
-              className={`relative aspect-square ${i === 0 ? "col-span-2 row-span-2 sm:col-span-2 sm:row-span-2" : ""}`}
-            >
-              <Image
-                src={url}
-                unoptimized
-                alt={propertyLabel(property)}
-                fill
-                sizes="(max-width: 640px) 50vw, 25vw"
-                className="object-cover"
-              />
-            </div>
-          ))
-        ) : (
-          <div className="col-span-2 flex aspect-video items-center justify-center bg-slate-soft/10 text-slate-soft sm:col-span-4">
-            {t("Fotos a confirmar")}
-          </div>
-        )}
-      </div>
+      <PropertyGallery photos={property.photos} label={propertyLabel(property)} />
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
         {property.featured && <Badge variant="gold">{t("⭐ Destaque")}</Badge>}

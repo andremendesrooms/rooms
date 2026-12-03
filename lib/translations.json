@@ -1438,5 +1438,53 @@
     "it": "Casa o appartamento con 5 camere",
     "fr": "Maison ou appartement avec 5 chambres",
     "pl": "Dom lub mieszkanie, 5 sypialni"
+  },
+  "Galeria de fotos": {
+    "pt": "Galeria de fotos",
+    "en": "Photo gallery",
+    "es": "Galería de fotos",
+    "it": "Galleria fotografica",
+    "fr": "Galerie de photos",
+    "pl": "Galeria zdjęć"
+  },
+  "Ampliar foto": {
+    "pt": "Ampliar foto",
+    "en": "Enlarge photo",
+    "es": "Ampliar foto",
+    "it": "Ingrandisci foto",
+    "fr": "Agrandir la photo",
+    "pl": "Powiększ zdjęcie"
+  },
+  "Fechar galeria": {
+    "pt": "Fechar galeria",
+    "en": "Close gallery",
+    "es": "Cerrar galería",
+    "it": "Chiudi galleria",
+    "fr": "Fermer la galerie",
+    "pl": "Zamknij galerię"
+  },
+  "Foto anterior": {
+    "pt": "Foto anterior",
+    "en": "Previous photo",
+    "es": "Foto anterior",
+    "it": "Foto precedente",
+    "fr": "Photo précédente",
+    "pl": "Poprzednie zdjęcie"
+  },
+  "Próxima foto": {
+    "pt": "Próxima foto",
+    "en": "Next photo",
+    "es": "Siguiente foto",
+    "it": "Foto successiva",
+    "fr": "Photo suivante",
+    "pl": "Następne zdjęcie"
+  },
+  "Prévia privada com fotos reais. Dados da conferência de 3 de dezembro de 2026.": {
+    "pt": "Prévia privada com fotos reais. Dados da conferência de 3 de dezembro de 2026.",
+    "en": "Private preview with real photos. Data checked on 3 December 2026.",
+    "es": "Vista previa privada con fotos reales. Datos comprobados el 3 de diciembre de 2026.",
+    "it": "Anteprima privata con foto reali. Dati verificati il 3 dicembre 2026.",
+    "fr": "Aperçu privé avec des photos réelles. Données vérifiées le 3 décembre 2026.",
+    "pl": "Prywatny podgląd z prawdziwymi zdjęciami. Dane sprawdzono 3 grudnia 2026."
   }
 }

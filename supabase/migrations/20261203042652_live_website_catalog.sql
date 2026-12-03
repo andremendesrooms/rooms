@@ -2,7 +2,9 @@
 -- The search refresh and its public views remain independent.
 begin;
 
-alter table public.properties add column website_approved boolean not null default false;
+alter table public.properties
+  add column website_approved boolean not null default false,
+  add column website_public_id uuid not null default gen_random_uuid() unique;
 alter table public.drive_media_folders add column verified_address text;
 alter table public.drive_media_files
   add column website_photo_id uuid not null default gen_random_uuid() unique,
@@ -62,14 +64,14 @@ with live as (
   from live
 )
 select
-  p.id, case c.kind
+  p.website_public_id::text as id, case c.kind
     when 'quarto' then case when c.capacity = 1 then 'Single Room' else 'Double Room' end
     when 'suite' then 'En-suite' when 'studio' then 'Studio'
     when 'flat' then 'Flat' when 'flat-casa' then 'Flat' when 'casa' then 'House' else 'Other'
   end as type,
   p.subtype, null::text as title,
   price.amount as price, c.price_period as price_frequency,
-  coalesce((substring(c.title from ' de ([1-5]) quartos?$'))::integer, p.bedrooms) as bedrooms,
+  coalesce((substring(c.title from ' ([1-5]) quartos?$'))::integer, p.bedrooms) as bedrooms,
   p.bathrooms, p.occupancy,
   substring(upper(trim(p.postcode)) from '^[A-Z]{1,2}[0-9][A-Z0-9]?') as postcode,
   c.postcode as search_postcode,

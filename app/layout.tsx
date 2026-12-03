@@ -44,8 +44,9 @@ export default async function RootLayout({
 }) {
   const translate = await getTranslator();
   const isAdmin = (await headers()).get("x-rooms-admin") === "true";
+  const isSnapshot = process.env.CATALOG_REVIEW_SNAPSHOT === "1";
   const isReview = process.env.CATALOG_REVIEW_WITHOUT_MEDIA === "1";
-  const analyticsEnabled = !isAdmin && !isReview &&
+  const analyticsEnabled = !isAdmin && !isReview && !isSnapshot &&
     process.env.ENABLE_WEBSITE_GTM === "1" && process.env.CONTEXT !== "deploy-preview";
   return (
     <html lang={(await getLanguage()) === "pt" ? "pt-BR" : await getLanguage()}>
@@ -77,6 +78,11 @@ export default async function RootLayout({
           {isReview && (
             <aside role="status" className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm font-semibold text-amber-950">
               {translate("Homologação da vitrine. A exibição de fotografias está pendente de validação.")}
+            </aside>
+          )}
+          {isSnapshot && (
+            <aside role="status" className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm font-semibold text-amber-950">
+              {translate("Prévia privada com fotos reais. Dados da conferência de 3 de dezembro de 2026.")}
             </aside>
           )}
           <main>{children}</main>
