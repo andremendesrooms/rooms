@@ -1,6 +1,11 @@
 [build]
+  ignore = "node scripts/netlify-ignore.cjs"
   command = "npm run build"
   publish = ".next"
+
+# Configure Supabase staging credentials in the Netlify deploy-preview context.
+[context.deploy-preview]
+  command = "NEXT_PUBLIC_PREVIEW_VISUAL_MODE=0 NEXT_PUBLIC_CATALOG_REVIEW=1 NEXT_PUBLIC_WHATSAPP_NUMBER= ENABLE_WEBSITE_GTM=0 npm run build"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"

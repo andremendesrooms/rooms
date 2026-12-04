@@ -1,148 +1,94 @@
-import { supabase } from './supabase';
-import type { PropertyPublic, PropertyPhoto, PropertyFilters, PropertyWithPhotos } from './types';
-import { isTrustedPropertyPhotoUrl } from './photo-url';
+import { supabase } from "./supabase";
+import { createCatalogClient } from "./server/catalog-client";
+import { isCatalogPhotoId } from "./catalog-photo";
+import { isVisualPreview, getPreviewProperties, previewProperties } from "./preview-catalog";
+import { catalogTypes, filterCatalog, type LiveProperty } from "./catalog-search";
+import type { PropertyPublic, PropertyFilters, PropertyWithPhotos } from "./types";
 
-// ----------------------------------------------------------------------------
-// REGRA DE OURO: todo acesso a imóvel neste arquivo lê de `properties_public`,
-// nunca de `properties`. A view já garante status='available', hidden=false
-// e validation_status='ok' — nenhuma tela pode esquecer esse filtro porque
-// ele não existe aqui para esquecer.
-// ----------------------------------------------------------------------------
+const CATALOG_COLUMNS = "id,type,subtype,title,price,price_frequency,bedrooms,bathrooms,occupancy,postcode,region,london_zone,nearest_station,available_from,minimum_stay,move_in_conditions,deposit,bills_included,furnished,garden,balcony,parking,gym,concierge,lift,description,featured,status,created_at,updated_at,kind,capacity,adults_only,accepts_children,price_couple,no_documents,state,area,search_postcode,station_walk,market_walk,bus_walk,gym_walk,photos,shared_home_key";
+const PAGE_SIZE = 500;
 
-async function attachPhotos<T extends PropertyPublic>(
-  properties: T[]
-): Promise<(T & { photos: string[] })[]> {
-  if (properties.length === 0) return [];
+function catalogue() {
+  return createCatalogClient().from("website_live_catalog").select(CATALOG_COLUMNS);
+}
 
-  const ids = properties.map((p) => p.id);
-  const { data: photos, error } = await supabase
-    .from('property_photos')
-    .select('property_id, url, sort_order')
-    .in('property_id', ids)
-    .order('sort_order', { ascending: true });
+function displayProperties(rows: LiveProperty[], people?: number): PropertyWithPhotos[] {
+  return rows.flatMap(row => {
+    const photos = row.photos.filter(isCatalogPhotoId).map(id => `/api/catalogo/fotos/${id}`);
+    if (!photos.length) return [];
+    return [{
+      ...row,
+      price: people === 2 && row.price_couple != null ? row.price_couple : row.price,
+      photos,
+    }];
+  });
+}
 
-  if (error) {
-    console.error('[queries] erro ao buscar fotos:', error.message);
+async function readLiveCatalog(): Promise<LiveProperty[]> {
+  if (process.env.CATALOG_REVIEW_WITHOUT_MEDIA === "1") return [];
+  const rows: LiveProperty[] = [];
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const { data, error } = await catalogue().order("id").range(offset, offset + PAGE_SIZE - 1);
+    if (error) throw new Error("Catálogo temporariamente indisponível.");
+    rows.push(...(data as LiveProperty[]));
+    if (data.length < PAGE_SIZE) return rows;
   }
-
-  const photosByProperty = new Map<string, string[]>();
-  for (const photo of (photos ?? []) as Pick<PropertyPhoto, 'property_id' | 'url' | 'sort_order'>[]) {
-    const list = photosByProperty.get(photo.property_id) ?? [];
-    if (isTrustedPropertyPhotoUrl(photo.url)) list.push(photo.url);
-    photosByProperty.set(photo.property_id, list);
-  }
-
-  return properties.map((p) => ({ ...p, photos: photosByProperty.get(p.id) ?? [] }));
 }
 
 export async function getFeaturedProperties(limit = 6): Promise<PropertyWithPhotos[]> {
-  const { data, error } = await supabase
-    .from('properties_public')
-    .select('*')
-    .eq('featured', true)
-    .order('created_at', { ascending: false })
-    .limit(limit);
-
-  if (error) {
-    console.error('[queries] erro ao buscar destaques:', error.message);
-    return [];
-  }
-  return attachPhotos((data ?? []) as PropertyPublic[]);
+  if (isVisualPreview) return previewProperties.slice(0, limit);
+  return displayProperties(filterCatalog(await readLiveCatalog(), {}).filter(p => p.featured)).slice(0, limit);
 }
 
 export async function getNewProperties(limit = 6): Promise<PropertyWithPhotos[]> {
-  const { data, error } = await supabase
-    .from('properties_public')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(limit);
-
-  if (error) {
-    console.error('[queries] erro ao buscar novidades:', error.message);
-    return [];
-  }
-  return attachPhotos((data ?? []) as PropertyPublic[]);
+  if (isVisualPreview) return previewProperties.slice(0, limit);
+  const rows = await readLiveCatalog();
+  rows.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  return displayProperties(rows).slice(0, limit);
 }
 
-export async function getProperties(
-  filters: PropertyFilters = {},
-  limit = 24
-): Promise<PropertyWithPhotos[]> {
-  let query = supabase.from('properties_public').select('*');
-
-  if (filters.type) query = query.eq('type', filters.type);
-  if (filters.occupancy) query = query.eq('occupancy', filters.occupancy);
-  if (filters.region) query = query.eq('region', filters.region);
-  if (filters.maxPrice) query = query.lte('price', filters.maxPrice);
-  if (filters.minBedrooms) query = query.gte('bedrooms', filters.minBedrooms);
-  if (filters.availableFrom) query = query.lte('available_from', filters.availableFrom);
-
-  const { data, error } = await query.order('featured', { ascending: false }).order('created_at', { ascending: false }).limit(limit);
-
-  if (error) {
-    console.error('[queries] erro ao buscar imóveis:', error.message);
-    return [];
-  }
-  return attachPhotos((data ?? []) as PropertyPublic[]);
+export async function getProperties(filters: PropertyFilters = {}, limit = 24): Promise<PropertyWithPhotos[]> {
+  if (isVisualPreview) return getPreviewProperties(filters, limit);
+  return displayProperties(filterCatalog(await readLiveCatalog(), filters), filters.people).slice(0, limit);
 }
 
 export async function getPropertyById(id: string): Promise<PropertyWithPhotos | null> {
-  const { data, error } = await supabase
-    .from('properties_public')
-    .select('*')
-    .eq('id', id)
-    .maybeSingle();
+  if (isVisualPreview) return previewProperties.find(p => p.id === id) ?? null;
+  if (process.env.CATALOG_REVIEW_WITHOUT_MEDIA === "1") return null;
+  const { data, error } = await catalogue().eq("id", id).maybeSingle();
+  if (error) throw new Error("Catálogo temporariamente indisponível.");
+  return data ? displayProperties([data as LiveProperty])[0] ?? null : null;
+}
 
-  if (error) {
-    console.error('[queries] erro ao buscar imóvel:', error.message);
-    return null;
+export async function getAvailableSearchOptions(): Promise<{ types: string[]; regions: string[] }> {
+  if (isVisualPreview) return {
+    types: catalogTypes,
+    regions: [...new Set(previewProperties.map(row => row.region).filter((v): v is string => !!v))].sort(),
+  };
+  const regions = new Set<string>();
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const { data, error } = await supabase.from("search_inventory_public")
+      .select("region").in("state", ["immediate", "dated"]).order("id")
+      .range(offset, offset + PAGE_SIZE - 1);
+    if (error) throw new Error("Catálogo temporariamente indisponível.");
+    data.forEach(row => { if (row.region) regions.add(row.region); });
+    if (data.length < PAGE_SIZE) return { types: catalogTypes, regions: [...regions].sort() };
   }
-  if (!data) return null;
-
-  const [withPhotos] = await attachPhotos([data as PropertyPublic]);
-  return withPhotos;
 }
 
-// Filtros dinâmicos: nascem do que existe de fato em `properties_public`,
-// nunca de uma lista fixa no código. Se não houver Studio hoje, Studio não
-// aparece; se surgir amanhã, aparece sozinho na próxima visita.
-export async function getAvailableTypes(): Promise<string[]> {
-  const { data, error } = await supabase.from('properties_public').select('type');
-  if (error || !data) return [];
-  return Array.from(new Set(data.map((row) => row.type))).sort();
+export async function getAvailableTypes() {
+  return (await getAvailableSearchOptions()).types;
 }
 
-export async function getAvailableRegions(): Promise<string[]> {
-  const { data, error } = await supabase.from('properties_public').select('region');
-  if (error || !data) return [];
-  return Array.from(
-    new Set(data.map((row) => row.region).filter((region): region is string => Boolean(region)))
-  ).sort();
+export async function getAvailableRegions() {
+  return (await getAvailableSearchOptions()).regions;
 }
 
-// Sugestões quando um imóvel não está mais disponível: mesma região, tipo
-// semelhante, faixa de preço parecida.
-//
-// LIMITAÇÃO CONHECIDA: como `properties_public` só contém imóveis
-// `status='available'`, um imóvel alugado desaparece inteiramente da view —
-// não há como recuperar sua região/tipo depois disso sem ler a tabela
-// privada (que o anon não pode). Por isso esta função só é útil quando já
-// temos os dados do imóvel de referência em mãos (ex. "imóveis parecidos"
-// numa página que carregou com sucesso), não para o caso de um ID que sumiu.
-// Para esse segundo caso, a página usa um fallback genérico (getNewProperties).
 export async function getSimilarProperties(
-  reference: Pick<PropertyPublic, 'region' | 'type' | 'price' | 'id'>,
-  limit = 4
+  reference: Pick<PropertyPublic, "region" | "type" | "price" | "id">, limit = 4,
 ): Promise<PropertyWithPhotos[]> {
-  let query = supabase.from('properties_public').select('*').neq('id', reference.id);
-
-  if (reference.region) query = query.eq('region', reference.region);
-  if (reference.type) query = query.eq('type', reference.type);
-
-  const { data, error } = await query.limit(limit);
-  if (error) {
-    console.error('[queries] erro ao buscar imóveis semelhantes:', error.message);
-    return [];
-  }
-  return attachPhotos((data ?? []) as PropertyPublic[]);
+  if (isVisualPreview) return previewProperties.filter(p => p.id !== reference.id && (p.region === reference.region || p.type === reference.type)).slice(0, limit);
+  const rows = await readLiveCatalog();
+  return displayProperties(rows.filter(p => p.id !== reference.id && p.type === reference.type &&
+    (!reference.region || p.region === reference.region))).slice(0, limit);
 }
